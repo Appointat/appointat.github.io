@@ -140,7 +140,7 @@ export function orbit(tl) {
   // 隆起。远处的先画。
   const smooth = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
   const shapes = orbitItems(tl).map((it) => {
-    const { r } = ORBIT_RINGS.find((q) => q.lane === it.lane && q.row === it.row);
+    const { r } = ORBIT_RINGS.find((q) => q.lane === it.lane && q.row === (it.orbitRow ?? it.row));
     const bar = it.kind === 'bar';
     const [a0, a1] = bar ? [it.t0, it.t1] : [it.t0 - 3 * SIG, it.t0 + 3 * SIG];
     const hOf = bar
@@ -545,8 +545,8 @@ export function timelineSvg(tl) {
   b.push(`<g class="lane-work">` +
     `<rect class="tl-bar" x="${X0}" y="${ky - 9}" width="26" height="14"/><path class="tl-cap" d="M${X0} ${ky - 9} v14"/>` + t(X0 + 34, ky + 2.5, '一段时间', 'tl-t tl-k') +
     `<circle class="tl-dot" cx="${X0 + 116}" cy="${ky - 2}" r="4.5"/>` + t(X0 + 127, ky + 2.5, '项目或贡献', 'tl-t tl-k') +
-    `<circle class="tl-ring" cx="${X0 + 222}" cy="${ky - 2}" r="4.5"/>` + t(X0 + 233, ky + 2.5, '文章', 'tl-t tl-k') +
-    `<path class="tl-dia" d="M${X0 + 288} ${ky - 7} l5 5 l-5 5 l-5 -5Z"/>` + t(X0 + 299, ky + 2.5, '奖项', 'tl-t tl-k') +
+    `<circle class="tl-ring" cx="${X0 + 222}" cy="${ky - 2}" r="4.5"/>` + t(X0 + 233, ky + 2.5, '文章或论文', 'tl-t tl-k') +
+    `<path class="tl-dia" d="M${X0 + 322} ${ky - 7} l5 5 l-5 5 l-5 -5Z"/>` + t(X0 + 333, ky + 2.5, '奖项', 'tl-t tl-k') +
     `</g>`);
 
   return svg(W, BOT + 36, '2022 到 2026 年的轨迹，按主题分成六条线',
