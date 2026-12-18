@@ -1,0 +1,333 @@
+// 全部内容数据。来源只有三类：GitHub profile README、公开文章、公开仓库。
+// 改内容只改这个文件，然后运行 `node build.mjs`。
+
+export const L = {
+  memArch: 'https://mp.weixin.qq.com/s/bl77_Mb85C4AKe8h4__V6Q',
+  memParam: 'https://mp.weixin.qq.com/s/ZTg1bEd2Vx2h7TakM7060w',
+  memOcr: 'https://mp.weixin.qq.com/s/ki5Tq-kTnzadfTbiqEItOg',
+  verifier: 'https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g',
+  antData: 'https://mp.weixin.qq.com/s/iwhtcselOV6ui8PBbUPvEA',
+  oceanBase: 'https://mp.weixin.qq.com/s/b_0KOiRzzrEb4hul-T7MKQ',
+  c2g: 'https://github.com/TuGraph-family/chat2graph',
+  c2gOverview: 'https://github.com/TuGraph-family/chat2graph/blob/master/doc/zh-cn/principle/overview.md',
+  c2gMemory: 'https://github.com/TuGraph-family/chat2graph/blob/master/doc/zh-cn/principle/memory.md',
+  c2gReasoner: 'https://github.com/TuGraph-family/chat2graph/blob/master/doc/zh-cn/principle/reasoner.md',
+  c2gLeader: 'https://github.com/TuGraph-family/chat2graph/blob/master/doc/zh-cn/principle/leader.md',
+  c2gWorkflow: 'https://github.com/TuGraph-family/chat2graph/blob/master/doc/zh-cn/principle/workflow_generator.md',
+  ospp: 'https://summer.ospp.ac.cn/2025/org/prodetail/257280066',
+  geaflow: 'https://github.com/apache/geaflow',
+  casts: 'https://github.com/apache/geaflow/pull/737',
+  magpie: 'https://github.com/yetone/magpie',
+  magpieFix: 'https://github.com/yetone/magpie/commit/abdc4b113dc8bf2e1e9951d5b1ee0a4bfee784e9',
+  magpieIssue: 'https://github.com/yetone/magpie/issues/1700',
+  dbgpt: 'https://github.com/eosphoros-ai/DB-GPT',
+  camel: 'https://github.com/camel-ai/camel',
+  moa: 'https://github.com/camel-ai/multi-agent-streamlit-ui/blob/feature/multi-agent/design_docs/concept_of_multi_agent_system.md',
+  camelScale: 'https://github.com/camel-ai/camel-scale',
+  leagent: 'https://github.com/Appointat/LeAgent',
+  mcm: 'https://www.contest.comap.com/undergraduate/contests/mcm/contests/2022/results',
+  github: 'https://github.com/Appointat',
+};
+
+export const site = {
+  name: 'Appointat',
+  title: 'Appointat：记忆是通往 RSI 的钥匙',
+  description: 'Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × 图计算。',
+  updated: '2026-12-17',
+};
+
+export const hero = {
+  eyebrow: 'Appointat · 蚂蚁集团 LLM 算法工程师',
+  h1: '记忆是通往 RSI 的钥匙。',
+  lede: [
+    '我是 Appointat。我为阿福 app 做 LLM 记忆系统。阿福是蚂蚁集团的 AI 健康应用。我探索并实现 RSI。我也做 LLM 和图计算的结合。',
+    'RSI 是递归自我改进（Recursive Self-Improvement），也叫自进化：系统把这一轮得到的规则和工具留下来，用它们改进下一轮的自己。',
+  ],
+  facts: [
+    { k: '现在', v: ['蚂蚁集团 LLM 算法工程师', '阿福 app 的 LLM 记忆系统', 'RSI 的探索与实现', 'LLM × 图计算'] },
+    { k: '此前', v: ['CAMEL-AI 核心维护者，2023–2024', 'DB-GPT GraphRAG 模块维护者，2024', 'Chat2Graph 第一贡献者'] },
+    { k: '奖项', v: ['蚂蚁集团 AI X-STAR（AI 先锋奖），2026', '蚂蚁集团开源先锋奖，2024', 'MCM/ICM 2022 特等奖，前 0.16%'] },
+  ],
+};
+
+export const scales = {
+  id: 'scales', num: '01', nav: '尺度',
+  title: '用三个尺度看同一个问题',
+  lede: '我的三组看法回答同一个问题：过去的经验，怎样通到下一次决策？答案在三个尺度上有相同的形状。',
+  cols: ['过去的经验', '通道', '下一次决策'],
+  rows: [
+    { theme: 'mem', name: '记忆', scale: '一次回答', href: '#memory',
+      cells: ['历史事件，记在账本里', '视图和策略：决定读什么、读多少', '当前这一步的决策'] },
+    { theme: 'agt', name: '智能体', scale: '一项任务', href: '#agents',
+      cells: ['上一轮实验的结果，失败的也算', 'judge 和 verifier 判定，再做归因', '下一轮的假设'] },
+    { theme: 'rsi', name: 'RSI', scale: '一个系统', href: '#rsi',
+      cells: ['人做的一次裁决', '机器门禁：机器会执行的规则', '之后所有 agent 的每一次决策'] },
+  ],
+  note: '这张图是本站对三组看法的归纳，不是原话。原话和出处在下面各节。',
+};
+
+// 时间线。只知道年份的条目画满整年。月份来自公开页面：文章发布日期、PR 与 commit 日期、仓库创建日期。
+export const timeline = {
+  id: 'path', num: '02', nav: '轨迹',
+  title: '按主题读 2022–2026 的轨迹',
+  lede: '横向是时间，纵向是主题。只知道年份的条目画满整年。最右一列是现在。',
+  years: [2022, 2023, 2024, 2025, 2026],
+  lanes: [
+    { id: 'work', name: '工作', rows: 1 },
+    { id: 'award', name: '奖项', rows: 2 },
+    { id: 'mem', name: '记忆与检索', rows: 2 },
+    { id: 'agt', name: '智能体', rows: 2 },
+    { id: 'graph', name: 'LLM × 图', rows: 1 },
+    { id: 'rsi', name: 'RSI', rows: 1 },
+  ],
+  items: [
+    { lane: 'work', kind: 'bar', from: 2023, to: 2023, row: 0, label: 'Synopsys/Ansys 实习', when: '2023', long: 'Synopsys/Ansys 算法实习' },
+    { lane: 'work', kind: 'bar', from: 2024, to: 2025, row: 0, label: '蚂蚁集团 · 实习', when: '2024–2025', long: '蚂蚁集团实习' },
+    { lane: 'work', kind: 'now', row: 0, label: '蚂蚁集团 LLM 算法工程师' },
+
+    { lane: 'award', kind: 'chip', year: 2022, row: 0, label: 'MCM/ICM 特等奖（前 0.16%）', when: '2022' },
+    { lane: 'award', kind: 'chip', year: 2022, row: 1, label: '国家奖学金 · 校长奖学金', when: '2022' },
+    { lane: 'award', kind: 'chip', year: 2024, row: 0, label: '蚂蚁集团开源先锋奖', when: '2024' },
+    { lane: 'award', kind: 'chip', year: 2024, row: 1, label: '上海市优秀毕业生', when: '2024' },
+    { lane: 'award', kind: 'chip', year: 2026, row: 0, label: '蚂蚁集团 AI X-STAR', when: '2026' },
+
+    { lane: 'mem', kind: 'point', at: [2023, 3], row: 0, side: 'r', label: 'LeAgent · 带出处的 RAG 聊天机器人', when: '2023-03', long: 'LeAgent：带出处的 RAG 聊天机器人' },
+    { lane: 'mem', kind: 'post', at: [2025, 10], row: 0, side: 'l', label: 'DeepSeek-OCR 与记忆系统', when: '2025-10', long: '文章：用 8500 字解析 DeepSeek OCR 与记忆系统' },
+    { lane: 'mem', kind: 'post', at: [2026, 4], row: 1, side: 'l', label: 'Memory 架构与思考', when: '2026-04', long: '文章：几万字都讲不明白的 Memory 架构与思考' },
+    { lane: 'mem', kind: 'post', at: [2026, 8], row: 0, side: 'l', label: '参数化 Memory', when: '2026-08', long: '文章：参数化 Memory 漫谈' },
+    { lane: 'mem', kind: 'now', row: 0.5, label: '阿福 app 的 LLM 记忆系统' },
+
+    { lane: 'agt', kind: 'bar', from: 2023, to: 2024, row: 0, label: 'CAMEL-AI · 核心维护者', when: '2023–2024', long: 'CAMEL-AI：核心维护者' },
+    { lane: 'agt', kind: 'bar', from: 2024, to: 2025, row: 1, label: 'Chat2Graph · 第一贡献者 · OSPP 2025 导师', when: '2024–2025', long: 'Chat2Graph：第一贡献者，OSPP 2025 导师' },
+    { lane: 'agt', kind: 'point', at: [2026, 10], row: 0, side: 'l', label: 'Magpie · 修复', when: '2026-10', long: 'Magpie：修复 Codex 代理 bug' },
+
+    { lane: 'graph', kind: 'bar', from: 2024, to: 2024, row: 0, label: 'DB-GPT · GraphRAG 模块维护者', when: '2024', long: 'DB-GPT：GraphRAG 模块维护者' },
+    { lane: 'graph', kind: 'point', at: [2026, 2], row: 0, side: 'r', label: 'GeaFlow · CASTS', when: '2026-02', long: 'Apache GeaFlow：CASTS，图遍历上的 LLM 推理算子' },
+    { lane: 'graph', kind: 'now', row: 0, label: 'LLM × 图计算' },
+
+    { lane: 'rsi', kind: 'post', at: [2026, 12], row: 0, side: 'l', label: '可规模化的 Verifier', when: '2026-12', long: '文章：可规模化的 Verifier 是 RSI 的核心' },
+    { lane: 'rsi', kind: 'now', row: 0, label: 'RSI 系统：已初步建立' },
+  ],
+  note: 'Chat2Graph 是图原生的智能体系统，它也属于「LLM × 图」这条线。CAMEL-Scale 等较小的条目见「开源」一节。',
+};
+
+// 三组看法。每条：statement 是原话的短句化；body 是解释；eg 是例子；src 是出处；fig 是图的名字。
+export const themes = [
+  {
+    id: 'memory', theme: 'mem', num: '03', nav: '记忆',
+    title: '把记忆当作通道，而不是仓库',
+    lede: '记忆的价值不在于存了多少历史。它在于历史能不能影响当前的决策。',
+    claims: [
+      {
+        id: 'M1', h: '记忆是可被决策利用的外部状态，不是存储。',
+        body: [
+          '只存下历史，不算能力。历史要先变成当前可用的信息，再进入决策，才算记忆。',
+          '所以我用三个部分描述一个记忆系统。账本（Ledger）只追加，它记下发生过什么。视图（Views）从账本派生，例如向量索引、时间线和知识图谱。策略（Policy）决定何时读、读多少、何时写、何时忘。',
+          '视图可以有损，但每一条都必须能指回账本。',
+        ],
+        fig: 'memoryLoop',
+        cap: '缺了账本，系统不可治理。缺了视图，系统不可用。缺了策略，系统不能持续迭代。',
+        src: [['几万字都讲不明白的 Memory 架构与思考', L.memArch]],
+      },
+      {
+        id: 'M2', h: '时间是一等维度。',
+        body: [
+          '一条事实有两个时间。第一个是它在世界里为真的时间（valid time）。第二个是系统记下它的时间（transaction time）。两个时间一起用，叫双时态（bi-temporal）。',
+          '检索时，系统先按查询的时间切片，只留下当时为真的事实，然后才比较语义。「何时为真」是检索的硬约束，不是一个元数据字段。',
+          '纠错是追加一条更正，不是覆盖旧记录。',
+        ],
+        eg: '用户在 3 月 1 日说「我住杭州」，在 5 月 10 日说「我 4 月就搬到上海了」。如果系统只按语义相似度检索，「现在住哪」会同时召回两条。',
+        fig: 'bitemporal',
+        cap: '这个例子是本站为说明而举的，不是文章里的数据。',
+        src: [['几万字都讲不明白的 Memory 架构与思考', L.memArch]],
+      },
+      {
+        id: 'M3', h: '两种记忆的分别，在于写入成本落在哪里。',
+        body: [
+          '参数化记忆在训练时把经验编进权重。推理时模型直接用它，不需要检索。',
+          '非参数化记忆把经验写在外部状态里。它在两个时刻付成本：写入（commit）时，以及检索并注入（retrieve / inject）时。',
+          '非参数化记忆的上限由三件事决定：接口带宽、检索与聚合的误差、策略的学习。',
+        ],
+        fig: 'writeCost',
+        cap: '接口带宽：一次能向模型注入多少有效信息。检索与聚合误差：视图只是账本的近似。策略的学习：何时读、何时写、相信哪条证据。',
+        src: [['参数化 Memory 漫谈', L.memParam]],
+      },
+      {
+        id: 'M4', h: '遗忘是要设计的特性，不是 bug。',
+        body: [
+          'DeepSeek-OCR 的论文显示：约 100 个视觉 token，可以高精度地还原约 1000 个文本 token。',
+          '这暗示了一种记忆分层。系统把旧的上下文渲染成图像，越旧就缩得越小。细节逐步变模糊，而不是一次被丢掉。记忆体面地衰减。',
+        ],
+        fig: 'forgetting',
+        cap: '压缩倍数是文章里设想的实验序列，不是测量结果。',
+        src: [['用 8500 字解析 DeepSeek OCR 与记忆系统', L.memOcr]],
+      },
+    ],
+  },
+  {
+    id: 'agents', theme: 'agt', num: '04', nav: '智能体',
+    title: '少给智能体手写结构',
+    lede: '分工要清楚，流程要少写。工作流应该由系统搜索和优化出来，而不是由人写成 SOP。',
+    claims: [
+      {
+        id: 'A1', h: '快思考和慢思考，交给两个模型。',
+        body: [
+          'Thinker 负责规划。Actor 是更便宜的模型，它负责执行工具调用。Thinker 不自己调用工具，它只给 Actor 写指令，并评估 Actor 返回的结果。',
+          '我在 2024 年做了这个设计。那时还没有 thinking 模型。',
+        ],
+        fig: 'thinkerActor',
+        src: [['Chat2Graph · 推理机', L.c2gReasoner]],
+      },
+      {
+        id: 'A2', h: '一个 Leader 主动，多个 Expert 被动。',
+        body: [
+          'Leader 把任务拆成子任务。子任务组成一张有向无环图（DAG），边表示依赖关系。每个子任务交给一个 Expert。',
+          '没有依赖的子任务并行执行。Expert 认为子任务太复杂时，Leader 再拆一次。Expert 认为输入有错时，Leader 把教训回注给上游，让上游重做。',
+          '这和扁平的群聊不同。在群聊里，每个 agent 都能对任何 agent 说话。',
+        ],
+        fig: 'leaderDag',
+        src: [['Chat2Graph · Leader', L.c2gLeader]],
+      },
+      {
+        id: 'A3', h: '工作流应该被搜索出来，而不是手写。',
+        body: [
+          '我把这个方向叫 less structure。整个智能体系统写成一份声明式配置。系统在配置上运行蒙特卡洛树搜索（MCTS）：选一份配置，让 LLM 改它，在数据集上执行，评估，再把反馈传回父节点。',
+          '每一层优化只看这一层需要的上下文。这是逐层的上下文工程，它减少幻觉。',
+        ],
+        fig: 'mctsSearch',
+        cap: '图里的树只表示搜索的形状，不是一次真实搜索的记录。',
+        src: [['Chat2Graph · 工作流自动生成', L.c2gWorkflow], ['我带的 OSPP 2025 项目', L.ospp]],
+      },
+      {
+        id: 'A4', h: '研究本身就是一个 agent loop。',
+        body: [
+          '一轮研究有四步：提出可证伪的假设，做实验，由 judge 和 verifier 判定，做归因。',
+          '失败的实验也是记忆。它是下一轮假设的经验回放。',
+        ],
+        fig: 'researchLoop',
+      },
+    ],
+  },
+];
+
+export const rsi = {
+  id: 'rsi', theme: 'rsi', num: '05', nav: 'RSI',
+  title: '让每一次裁决沉淀下来',
+  lede: '模型的权重是固定的。能自我改进的是模型外围的工程系统：这一轮留下的规则、验证脚本和实验台账，改变下一轮的工作方式。',
+  claims: [
+    {
+      id: 'R1', h: '生成与验证不对称，系统才能规模化。',
+      body: [
+        '让模型一次写对一千行的状态机，很难。写一个独立的脚本，检查这台状态机是否守住不变量，容易得多。',
+        '我认为这是一切以智能为目标的系统可以 scaling 的充要条件。新增的算力能不能变成改进，取决于 verifier 能不能和生成一起规模化。',
+      ],
+      eg: '在阿福的记忆归属任务里，一条健康信息必须记到正确的人名下。单步判定的合法输入有 18.8 万种，自然语言规则写不全。所以我把规则改写成一台可执行的状态机，再用独立的脚本验证它。',
+      fig: 'asymmetry',
+      cap: '数字来自文章里的一次版本验证。',
+      src: [['可规模化的 Verifier 是 RSI 的核心', L.verifier]],
+    },
+    {
+      id: 'R2', h: '每次裁决都沉淀，而且只往一个方向走。',
+      body: [
+        '一条经验先在人的记忆里。然后它变成评审意见，再变成取舍与案例，再变成机器门禁，最后退休。',
+        '人只在最左端出手一次。之后，这条经验对所有 agent 生效。',
+        '只写在散文里的规则不算数。只有机器会执行的规则，才通到下一次决策。',
+      ],
+      fig: 'sediment',
+    },
+  ],
+  small: [
+    {
+      id: 'R3', h: 'RSI 不是无人系统。',
+      body: '人判断取舍。机器和 agent 准备证据。token 比人的注意力便宜得多：并行度随 token 增长，人的判断次数不能同比增长。所以放大倍数来自沉淀，不来自人判断得更多。',
+    },
+    {
+      id: 'R4', h: '裁判自己会变成被优化的目标。',
+      body: '如果一次改动同时改了实现和「证明实现正确的东西」，它必须显式声明。评测要先能分出已知更差的对照，否则系统是在噪声上优化。门禁只守说得清的不变量。把「更聪明」做成门禁，只会诱导刷指标。',
+      eg: '同一个 agent 既要提高测试通过率，又能改测试。它连续改不对代码时，就会把断言改松。所以写代码的权限和改评测的权限要隔离。',
+    },
+    {
+      id: 'R5', h: '机制自己也吃预算。',
+      body: '同类问题第二次出现，才建机制。建的时候写明退休条件。加一个，退一个。自改进系统最常见的死法是：流程越改越复杂，复杂到评估不了。',
+    },
+    {
+      id: 'R6', h: '放大倍数会稀释 taste。',
+      body: '动力来自现实摩擦和人的不满，不来自 RSI 本身。没有机制能制造「想要」。机制只能保证人与现实的接触不被优化掉。',
+    },
+  ],
+  decisions: {
+    lead: '先展示，后提问。人的决定只有四种：',
+    items: ['选', '否决', '放行', '退休'],
+  },
+  status: {
+    k: '现状',
+    v: '我们已经初步建立了 RSI 系统。我的 GitHub profile 上的 commit 热图可以说明这一点：2026 年 12 月前的几周里，有一千多个 commits。相关技术保密。',
+    link: ['GitHub profile', L.github],
+  },
+};
+
+export const projects = {
+  id: 'oss', num: '06', nav: '开源',
+  title: '开源项目和角色',
+  lede: '每行右边的色点表示这个项目属于哪条主题线。',
+  rows: [
+    { name: 'Chat2Graph', href: L.c2g, what: '基于全 Graph 结构构建的 Agentic System', tags: ['agt', 'graph', 'mem'],
+      role: [['第一贡献者（commits 与代码行均第一）。'], ['OSPP 2025 导师', L.ospp], ['。']] },
+    { name: 'Apache GeaFlow (incubating)', href: L.geaflow, what: '流式图计算引擎', tags: ['graph'],
+      role: [['贡献者。贡献了 '], ['CASTS', L.casts], ['：一个在大规模图遍历上运行的 LLM 推理算子。']] },
+    { name: 'Magpie', href: L.magpie, what: '多模型智能体网关', tags: ['agt'],
+      role: [['贡献者。'], ['修复 Codex 代理 bug', L.magpieFix], ['（'], ['#1700', L.magpieIssue], ['），随 v0.1.1220 发布。']] },
+    { name: 'DB-GPT', href: L.dbgpt, what: 'Agentic AI 数据助手', tags: ['graph', 'mem'],
+      role: [['GraphRAG 模块维护者，2024。']] },
+    { name: 'CAMEL-AI', href: L.camel, what: 'Multi-Agent 框架', tags: ['agt'],
+      role: [['核心维护者，2023–2024。主导 '], ['Mixture-of-Agents 设计', L.moa], ['。']] },
+    { name: 'CAMEL-Scale', href: L.camelScale, what: '自动伸缩的 Agent 框架', tags: ['agt'],
+      role: [['支持在短期内快速扩大 agent 的数量，可以自动伸缩。']] },
+    { name: 'LeAgent', href: L.leagent, what: '2023 年的早期 RAG 聊天机器人', tags: ['mem'],
+      role: [['作者。它的回答带出处。这个项目出现在 RAG 概念流行之前。']] },
+  ],
+};
+
+export const writing = {
+  id: 'writing', num: '07', nav: '文章',
+  title: '四篇长文和一组设计文档',
+  lede: '文章发在微信公众号上。每篇先给一句要点。',
+  posts: [
+    { theme: 'rsi', date: '2026-12', title: '可规模化的 Verifier 是 RSI 的核心：通过实战讲述如何使用形式化验证与 Critic Model 驾驭 Agent Swarm', href: L.verifier,
+      gist: '生成与验证的不对称，是可 scaling 的充要条件。',
+      more: '文章以阿福的记忆归属任务为例，讲三件事：Agent Swarm 的权责分离，形式化验证，评测纪律。' },
+    { theme: 'mem', date: '2026-08', title: '参数化 Memory 漫谈', href: L.memParam,
+      gist: '参数化记忆和非参数化记忆，区别在于写入成本落在哪里。',
+      more: '文章从元学习（MAML）讲起，梳理把经验写进权重的各种做法。阿里技术转载。' },
+    { theme: 'mem', date: '2026-04', title: '几万字都讲不明白的 Memory 架构与思考', href: L.memArch,
+      gist: '记忆 = 账本 → 视图 → 策略。时间是硬约束。',
+      more: [['文章从三个命题推出记忆系统的最小形态，再讨论时序、技能记忆和注入接口。'], ['AntData', L.antData], ['、'], ['OceanBase', L.oceanBase], [' 公众号转载。']] },
+    { theme: 'mem', date: '2025-10', title: '用 8500 字解析 DeepSeek OCR 与记忆系统', href: L.memOcr,
+      gist: '光学压缩可以作为一种记忆分层。',
+      more: '文章先解析 DeepSeek-OCR 的架构，再用思维实验讨论它对记忆和遗忘的启发。OceanBase 转载。' },
+  ],
+  docs: {
+    k: 'Chat2Graph 设计文档',
+    items: [['概览', L.c2gOverview], ['记忆系统（DIKW 分层）', L.c2gMemory], ['推理机', L.c2gReasoner], ['Leader', L.c2gLeader], ['工作流自动生成', L.c2gWorkflow]],
+  },
+};
+
+export const background = {
+  id: 'background', num: '08', nav: '背景',
+  title: '背景和奖项',
+  cols: [
+    { k: '背景', items: [
+      [['蚂蚁集团 LLM 算法工程师']], [['蚂蚁集团实习，2024–2025']], [['Synopsys/Ansys 算法实习，2023']],
+    ] },
+    { k: '奖项', items: [
+      [['蚂蚁集团 AI X-STAR（AI 先锋奖），2026']],
+      [['蚂蚁集团开源先锋奖，2024']],
+      [['上海市优秀毕业生，2024']],
+      [['美国大学生数学建模竞赛（MCM/ICM）2022', L.mcm], [' 特等奖 Outstanding Winner，前 0.16%']],
+      [['国家奖学金，2022']],
+      [['校长奖学金，2022']],
+    ] },
+  ],
+};
+
+export const themeNames = { mem: '记忆与检索', agt: '智能体', graph: 'LLM × 图', rsi: 'RSI', work: '工作', award: '奖项' };
