@@ -33,7 +33,7 @@ export const site = {
   name: 'Appointat',
   title: 'Appointat：记忆是通往 RSI 的钥匙',
   description: 'Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × 图计算。',
-  updated: '2026-12-17',
+  updated: '2026-12-18',
 };
 
 export const hero = {
@@ -41,10 +41,17 @@ export const hero = {
   // 标题里的两个词带颜色：蓝 = 记忆，红 = RSI。全页都用这个约定。
   h1: [['记忆', 'mem'], ['是通往 '], ['RSI', 'rsi'], [' 的钥匙。']],
   lede: [
-    '我是 Appointat。我为阿福 app 做 LLM 记忆系统。阿福是蚂蚁集团的 AI 健康应用。我探索并实现 RSI。我也做 LLM 和图计算的结合。',
+    '我为阿福 app 做 LLM 记忆系统。阿福是蚂蚁集团的 AI 健康应用。我探索并实现 RSI。我也做 LLM 和图计算的结合。',
     'RSI 是递归自我改进（Recursive Self-Improvement），也叫自进化：系统把这一轮得到的规则和工具留下来，用它们改进下一轮的自己。',
   ],
-  figNote: '一圈是一条主题线，由内到外是 LLM × 图、智能体、记忆、RSI。时间沿顺时针走。隆起表示那段时间有公开的工作：平台是持续的一段，尖峰是一次发布或一次贡献。所有隆起一样高。外圈的粗线是实习，菱形是奖项。只知道年份的条目画满整年，或者画在年中。',
+  // 读法：每行先给图上的元素，再给它的含义。
+  reading: [
+    ['圈', '一圈是一条主题线。由内到外：LLM × 图、智能体、记忆、RSI。'],
+    ['时间', '沿顺时针方向前进，从 2022 年到现在。'],
+    ['隆起', '这段时间有公开的工作。平台是持续的一段工作，尖峰是一次发布或一次贡献。隆起的高度都相同，不表示工作量。'],
+    ['外圈', '粗线是实习，菱形是奖项。'],
+    ['年份', '有些条目只公开了年份：持续的工作画满整年，奖项画在年中。'],
+  ],
   legendTitle: '图上的编号',
   awards: { k: '奖项', v: ['蚂蚁集团 AI X-STAR（AI 先锋奖），2026', '蚂蚁集团开源先锋奖，2024', 'MCM/ICM 2022 特等奖，前 0.16%'] },
 };
@@ -126,7 +133,7 @@ export const themes = [
         ],
         fig: 'memoryLoop',
         cap: '缺了账本，系统不可治理。缺了视图，系统不可用。缺了策略，系统不能持续迭代。',
-        src: [['几万字都讲不明白的 Memory 架构与思考', L.memArch]],
+        src: [['几万字都讲不明白的 Memory 架构与思考', L.memArch, '千问AI平台']],
       },
       {
         id: 'M2', h: '时间是一等维度。',
@@ -138,7 +145,7 @@ export const themes = [
         eg: '用户在 3 月 1 日说「我住杭州」，在 5 月 10 日说「我 4 月就搬到上海了」。如果系统只按语义相似度检索，「现在住哪」会同时召回两条。',
         fig: 'bitemporal',
         cap: '这个例子是本站为说明而举的，不是文章里的数据。',
-        src: [['几万字都讲不明白的 Memory 架构与思考', L.memArch]],
+        src: [['几万字都讲不明白的 Memory 架构与思考', L.memArch, '千问AI平台']],
       },
       {
         id: 'M3', h: '两种记忆的分别，在于写入成本落在哪里。',
@@ -149,7 +156,7 @@ export const themes = [
         ],
         fig: 'writeCost',
         cap: '接口带宽：一次能向模型注入多少有效信息。检索与聚合误差：视图只是账本的近似。策略的学习：何时读、何时写、相信哪条证据。',
-        src: [['参数化 Memory 漫谈', L.memParam]],
+        src: [['参数化 Memory 漫谈', L.memParam, '阿里技术']],
       },
       {
         id: 'M4', h: '遗忘是要设计的特性，不是 bug。',
@@ -159,7 +166,7 @@ export const themes = [
         ],
         fig: 'forgetting',
         cap: '压缩倍数是文章里设想的实验序列，不是测量结果。',
-        src: [['用 8500 字解析 DeepSeek OCR 与记忆系统', L.memOcr]],
+        src: [['用 8500 字解析 DeepSeek OCR 与记忆系统', L.memOcr, '老纪的技术唠嗑局']],
       },
     ],
   },
@@ -223,7 +230,7 @@ export const rsi = {
       eg: '在阿福的记忆归属任务里，一条健康信息必须记到正确的人名下。单步判定的合法输入有 18.8 万种，自然语言规则写不全。所以我把规则改写成一台可执行的状态机，再用独立的脚本验证它。',
       fig: 'asymmetry',
       cap: '数字来自文章里的一次版本验证。',
-      src: [['可规模化的 Verifier 是 RSI 的核心', L.verifier]],
+      src: [['可规模化的 Verifier 是 RSI 的核心', L.verifier, '阿里技术']],
     },
     {
       id: 'R2', h: '每次裁决都沉淀，而且只往一个方向走。',
@@ -261,14 +268,20 @@ export const rsi = {
   status: {
     k: '现状',
     v: '我们已经初步建立了 RSI 系统。我的 GitHub profile 上的 commit 热图可以说明这一点：2026 年 12 月前的几周里，有一千多个 commits。相关技术保密。',
-    link: ['GitHub profile', L.github],
+    links: [['本页的贡献热图', '#contrib'], ['GitHub profile', L.github]],
   },
 };
 
 export const projects = {
   id: 'oss', num: '06', nav: '开源',
   title: '开源项目和角色',
-  lede: '每行右边的点表示这个项目属于哪条主题线。',
+  lede: '先看近一年的 GitHub 贡献，再看每个项目和我在里面的角色。',
+  contrib: {
+    k: 'GitHub 贡献 · 近一年',
+    note: '每格是一天，一列是一周（周日到周六）。贡献包括 commit、pull request、issue 和 code review。颜色分五档，分档和 GitHub 页面上的不同：这里把 100 次以上归为最深的一档。',
+    bins: ['0', '1–9', '10–29', '30–99', '100+'],
+  },
+  rowsK: ['项目和角色', '右边的点：项目所属的主题线'],
   rows: [
     { name: 'Chat2Graph', href: L.c2g, what: '基于全 Graph 结构构建的 Agentic System', tags: ['agt', 'graph', 'mem'],
       role: [['第一贡献者（commits 与代码行均第一）。'], ['OSPP 2025 导师', L.ospp], ['。']] },
@@ -285,30 +298,30 @@ export const projects = {
     { name: 'LeAgent', href: L.leagent, what: '2023 年的早期 RAG 聊天机器人', tags: ['mem'],
       role: [['作者。它的回答带出处。这个项目出现在 RAG 概念流行之前。']] },
   ],
-};
-
-export const writing = {
-  id: 'writing', num: '07', nav: '文章',
-  title: '四篇长文和一组设计文档',
-  lede: '文章发在微信公众号上。每篇先给一句要点。',
-  posts: [
-    { theme: 'rsi', date: '2026-12', title: '可规模化的 Verifier 是 RSI 的核心：通过实战讲述如何使用形式化验证与 Critic Model 驾驭 Agent Swarm', href: L.verifier,
-      gist: '生成与验证的不对称，是可 scaling 的充要条件。',
-      more: '文章以阿福的记忆归属任务为例，讲三件事：Agent Swarm 的权责分离，形式化验证，评测纪律。' },
-    { theme: 'mem', date: '2026-08', title: '参数化 Memory 漫谈', href: L.memParam,
-      gist: '参数化记忆和非参数化记忆，区别在于写入成本落在哪里。',
-      more: '文章从元学习（MAML）讲起，梳理把经验写进权重的各种做法。阿里技术转载。' },
-    { theme: 'mem', date: '2026-04', title: '几万字都讲不明白的 Memory 架构与思考', href: L.memArch,
-      gist: '记忆 = 账本 → 视图 → 策略。时间是硬约束。',
-      more: [['文章从三个命题推出记忆系统的最小形态，再讨论时序、技能记忆和注入接口。'], ['AntData', L.antData], ['、'], ['OceanBase', L.oceanBase], [' 公众号转载。']] },
-    { theme: 'mem', date: '2025-10', title: '用 8500 字解析 DeepSeek OCR 与记忆系统', href: L.memOcr,
-      gist: '光学压缩可以作为一种记忆分层。',
-      more: '文章先解析 DeepSeek-OCR 的架构，再用思维实验讨论它对记忆和遗忘的启发。OceanBase 转载。' },
-  ],
   docs: {
     k: 'Chat2Graph 设计文档',
     items: [['概览', L.c2gOverview], ['记忆系统（DIKW 分层）', L.c2gMemory], ['推理机', L.c2gReasoner], ['Leader', L.c2gLeader], ['工作流自动生成', L.c2gWorkflow]],
   },
+};
+
+export const writing = {
+  id: 'writing', num: '07', nav: '博客',
+  title: '官方博客',
+  sub: '公司内网榜一的文章，由官方公众号转载。',
+  posts: [
+    { theme: 'rsi', date: '2026-12', title: '可规模化的 Verifier 是 RSI 的核心：通过实战讲述如何使用形式化验证与 Critic Model 驾驭 Agent Swarm', href: L.verifier, acct: '阿里技术',
+      gist: '生成与验证的不对称，是可 scaling 的充要条件。',
+      more: '文章以阿福的记忆归属任务为例，讲三件事：Agent Swarm 的权责分离，形式化验证，评测纪律。' },
+    { theme: 'mem', date: '2026-08', title: '参数化 Memory 漫谈', href: L.memParam, acct: '阿里技术',
+      gist: '参数化记忆和非参数化记忆，区别在于写入成本落在哪里。',
+      more: '文章从元学习（MAML）讲起，梳理把经验写进权重的各种做法。' },
+    { theme: 'mem', date: '2026-04', title: '几万字都讲不明白的 Memory 架构与思考', href: L.memArch, acct: '千问AI平台',
+      gist: '记忆 = 账本 → 视图 → 策略。时间是硬约束。',
+      more: [['文章从三个命题推出记忆系统的最小形态，再讨论时序、技能记忆和注入接口。'], ['蚂蚁数据AntData', L.antData], ['、'], ['OceanBase（老纪的技术唠嗑局）', L.oceanBase], [' 也转载了这篇文章。']] },
+    { theme: 'mem', date: '2025-10', title: '用 8500 字解析 DeepSeek OCR 与记忆系统', href: L.memOcr, acct: '老纪的技术唠嗑局',
+      gist: '光学压缩可以作为一种记忆分层。',
+      more: '文章先解析 DeepSeek-OCR 的架构，再用思维实验讨论它对记忆和遗忘的启发。这是 OceanBase 的转载。' },
+  ],
 };
 
 export const background = {

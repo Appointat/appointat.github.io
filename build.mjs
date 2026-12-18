@@ -8,6 +8,9 @@ import * as F from './src/figures.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(root, 'src/styles.css'), 'utf8');
+// 公开的 GitHub 贡献日历。用 node scripts/fetch-contrib.mjs 更新。
+const contrib = JSON.parse(readFileSync(join(root, 'src/contrib.json'), 'utf8'));
+const num = (n) => n.toLocaleString('en-US');
 const { esc } = F;
 
 const a = (text, href) => `<a href="${esc(href)}"${href.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>${esc(text)}</a>`;
@@ -18,6 +21,7 @@ const secHead = (s) => `
   <header class="sec-head">
     <p class="num"><span>${s.num}</span><span>${esc(s.nav)}</span></p>
     <h2>${esc(s.title)}</h2>
+    ${s.sub ? `<p class="sec-sub">${esc(s.sub)}</p>` : ''}
     ${s.lede ? `<p class="sec-lede">${esc(s.lede)}</p>` : ''}
   </header>`;
 
@@ -36,7 +40,10 @@ const heroHtml = () => {
     </div>
     <figure class="hero-fig">
       ${F.orbit(C.timeline)}
-      <figcaption><b>读法</b>${esc(h.figNote)}</figcaption>
+      <figcaption>
+        <p class="k">读法</p>
+        <dl>${h.reading.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      </figcaption>
     </figure>
   </div>
   <div class="hero-strip">
@@ -93,7 +100,8 @@ const timelineHtml = () => {
 </section>`;
 };
 
-const srcLine = (src) => (src ? `<p class="src">出处：${src.map(([s, h]) => a(s, h)).join('；')}</p>` : '');
+// 出处：[标题, 链接, 公众号的名字（可省）]
+const srcLine = (src) => (src ? `<p class="src">出处：${src.map(([s, h, acct]) => a(s, h) + (acct ? `，公众号「${esc(acct)}」` : '')).join('；')}</p>` : '');
 
 const claimHtml = (c) => `
   <article class="claim${c.fig ? ' has-fig' : ''}" id="${c.id}">
@@ -130,16 +138,42 @@ const rsiHtml = () => {
     <p>${esc(r.decisions.lead)}</p>
     <ul>${r.decisions.items.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
   </div>
-  <p class="status"><b>${esc(r.status.k)}</b>${esc(r.status.v)} ${a(r.status.link[0], r.status.link[1])}</p>
+  <p class="status"><b>${esc(r.status.k)}</b>${esc(r.status.v)} ${r.status.links.map(([s, h]) => a(s, h)).join('<span aria-hidden="true"> · </span>')}</p>
 </section>`;
 };
 
 const tagDots = (tags) => `<span class="tags">${tags.map((t) => `<span class="tag t-${t}">${esc(C.themeNames[t])}</span>`).join('')}</span>`;
 
+const contribHtml = (c) => {
+  const st = F.contribStats(contrib);
+  const yrs = Object.entries(contrib.years);
+  const top = Math.max(...yrs.map(([, n]) => n));
+  const thisYear = contrib.to.slice(0, 4);
+  return `
+  <figure class="contrib" id="contrib">
+    <p class="fig-k"><b>${esc(c.k)}</b><span>数据取于 ${contrib.to}</span></p>
+    <div class="contrib-stats">
+      <p class="st"><b>${num(contrib.total)}</b><span>次贡献，近一年合计</span></p>
+      <p class="st"><b>${st.active}</b><span>天有贡献，共 ${st.days} 天</span></p>
+      <p class="st"><b>${num(st.max)}</b><span>次，最多的一天（${st.maxDate.slice(5)}）</span></p>
+      <ul class="yrs" aria-label="每年的贡献次数">
+        ${yrs.map(([y, n]) => `<li><span>${y}</span><i style="width:${Math.max(0.6, (n / top) * 100).toFixed(1)}%"></i><b>${num(n)}</b></li>`).join('')}
+      </ul>
+    </div>
+    ${F.contribMap(contrib)}
+    <figcaption>
+      <p class="hm-legend" aria-label="颜色分档">${c.bins.map((s, lv) => `<span>${F.contribKey(lv)}${esc(s)}</span>`).join('')}</p>
+      <p>${esc(c.note)} ${yrs.length ? `年度条形图里，${thisYear} 年的数字算到 ${contrib.to}。` : ''}来源：${a('github.com/Appointat', C.L.github)}。</p>
+    </figcaption>
+  </figure>`;
+};
+
 const projectsHtml = () => {
   const p = C.projects;
   return `
 <section id="${p.id}">${secHead(p)}
+  ${contribHtml(p.contrib)}
+  <p class="fig-k list-k"><b>${esc(p.rowsK[0])}</b><span>${esc(p.rowsK[1])}</span></p>
   <ul class="proj">
     ${p.rows.map((r) => `
     <li>
@@ -148,6 +182,7 @@ const projectsHtml = () => {
       ${tagDots(r.tags)}
     </li>`).join('')}
   </ul>
+  <p class="docs"><b>${esc(p.docs.k)}</b>${p.docs.items.map(([s, h]) => a(s, h)).join('<span aria-hidden="true"> · </span>')}</p>
 </section>`;
 };
 
@@ -158,7 +193,7 @@ const writingHtml = () => {
   <ol class="posts">
     ${w.posts.map((p) => `
     <li class="t-${p.theme}">
-      <p class="post-meta"><time>${p.date}</time><span class="tag t-${p.theme}">${esc(C.themeNames[p.theme])}</span></p>
+      <p class="post-meta"><time>${p.date}</time><span class="tag t-${p.theme}">${esc(C.themeNames[p.theme])}</span><span class="acct">公众号「${esc(p.acct)}」</span></p>
       <div>
         <p class="post-gist">${esc(p.gist)}</p>
         <p class="post-title">${a(p.title, p.href)}</p>
@@ -166,7 +201,6 @@ const writingHtml = () => {
       </div>
     </li>`).join('')}
   </ol>
-  <p class="docs"><b>${esc(w.docs.k)}</b>${w.docs.items.map(([s, h]) => a(s, h)).join('<span aria-hidden="true"> · </span>')}</p>
 </section>`;
 };
 

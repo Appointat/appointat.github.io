@@ -88,8 +88,10 @@ h1 .t-mem, h1 .t-rsi { color: var(--accent); }
 .lede { display: grid; gap: var(--s3); font-size: 18px; line-height: 1.8; max-width: 520px; }
 .lede p + p { color: var(--ink-2); font-size: 15.5px; line-height: 1.75; }
 .hero-fig { margin-right: calc(var(--s6) * -1); }
-.hero-fig figcaption { font-size: 13px; line-height: 1.7; color: var(--ink-2); max-width: 620px; margin: var(--s2) 0 0 auto; padding-left: var(--s6); }
-.hero-fig figcaption b { font: 11px/1 var(--mono); letter-spacing: .06em; color: var(--ink); margin-right: var(--s2); }
+.hero-fig figcaption { font-size: 13px; line-height: 1.7; color: var(--ink-2); max-width: 620px; margin: var(--s2) var(--s6) 0 auto; padding-left: var(--s6); }
+.hero-fig figcaption .k { font-size: 11px; line-height: 1; color: var(--ink); margin-bottom: var(--s3); }
+.hero-fig dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px var(--s4); }
+.hero-fig dt { font-weight: 650; color: var(--ink); white-space: nowrap; }
 
 .hero-strip { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); column-gap: var(--s16); margin-top: var(--s12); border-top: 1.5px solid var(--ink); padding-top: var(--s5); }
 .hero-strip .k { font-size: 11.5px; line-height: 1.5; color: var(--ink-3); margin-bottom: var(--s2); }
@@ -106,6 +108,7 @@ section:not(.hero) { padding: var(--s24) 0 var(--s12); border-top: 1px solid var
 .num::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .num span + span { color: var(--ink-3); }
 h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em; margin: var(--s5) 0 var(--s4); text-wrap: balance; }
+.sec-sub { font-size: 14px; line-height: 1.7; color: var(--ink-3); margin-top: calc(var(--s2) * -1); }
 .sec-lede { font-size: 18px; line-height: 1.75; color: var(--ink-2); max-width: 720px; }
 .note { font-size: 13.5px; color: var(--ink-3); margin-top: var(--s5); max-width: 760px; }
 
@@ -248,6 +251,29 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .tag.t-graph::before { background: none; box-shadow: inset 0 0 0 1.6px var(--ink); }
 
 /* 06 开源 */
+/* GitHub 贡献热图 */
+.contrib { margin-bottom: var(--s16); }
+.contrib > .fig-k { margin-bottom: 0; padding-bottom: var(--s3); border-bottom: 1.5px solid var(--ink); }
+.contrib-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); column-gap: var(--s10); align-items: start; padding: var(--s6) 0 var(--s8); }
+.st b { display: block; font: 600 40px/1.1 var(--mono); letter-spacing: -.03em; }
+.st span { display: block; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); margin-top: var(--s2); }
+.yrs { display: grid; gap: 6px; padding-top: 6px; }
+.yrs li { display: grid; grid-template-columns: 38px minmax(0, 1fr) 46px; column-gap: var(--s3); align-items: center; font: 12px/1.3 var(--mono); color: var(--ink-2); }
+.yrs i { height: 9px; background: var(--ink); border-radius: 1px; }
+.yrs b { font-weight: 600; color: var(--ink); text-align: right; }
+.fig-hm text { font: 11px var(--mono); fill: var(--ink-3); letter-spacing: .02em; }
+.fig-hm .hm-m { font-family: var(--sans); fill: var(--ink-2); font-size: 12px; }
+.hm-0, .hm-1, .hm-2, .hm-3, .hm-4 { fill: var(--ink); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.hm-0 { fill: var(--line-2); stroke: var(--line-2); stroke-width: 1.5; }
+.hm-1 { opacity: .2; }
+.hm-2 { opacity: .46; }
+.hm-3 { opacity: .74; }
+.contrib figcaption { display: grid; gap: var(--s3); font-size: 13.5px; line-height: 1.7; color: var(--ink-3); max-width: 860px; }
+.hm-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); font: 12px/1.6 var(--mono); color: var(--ink-2); }
+.hm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.hm-key { width: 14px; height: 14px; flex: none; }
+.list-k { margin-bottom: var(--s3); }
+
 .proj { border-top: 1.5px solid var(--ink); }
 .proj li { display: grid; grid-template-columns: 300px minmax(0, 1fr) 150px; column-gap: var(--s10); align-items: start; padding: var(--s5) 0; border-bottom: 1px solid var(--line); }
 .proj-name a { font-weight: 650; font-size: 18px; letter-spacing: -.01em; text-decoration: none; }
@@ -264,6 +290,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .post-meta time { font: 13px/1.6 var(--mono); letter-spacing: .04em; color: var(--ink-2); }
 .post-gist { font: 650 21px/1.5 var(--sans); letter-spacing: -.01em; }
 .post-title { font-size: 15px; margin-top: var(--s2); }
+.acct { font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .post-more { font-size: 15px; color: var(--ink-2); margin-top: var(--s1); max-width: 680px; }
 .docs { font-size: 15px; padding-top: var(--s5); }
 .docs b { font: 11.5px/1 var(--mono); letter-spacing: .06em; color: var(--ink-3); margin-right: var(--s4); font-weight: 400; }
@@ -281,7 +308,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 @media (max-width: 1040px) {
   .hero-grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--s8); }
   .hero-fig { margin-right: 0; max-width: 720px; }
-  .hero-fig figcaption { margin-left: 0; padding-left: 0; }
+  .hero-fig figcaption { margin-left: 0; margin-right: 0; padding-left: 0; }
   .hero-strip { grid-template-columns: minmax(0, 1fr); row-gap: var(--s8); }
   .tl-desktop { display: none; }
   .tl-mobile { display: block; border-top: 1.5px solid var(--ink); }
@@ -308,6 +335,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .bg-cols div + div { margin-top: var(--s6); }
   .top nav { display: none; }
   .gh { margin-left: auto; }
+  .contrib-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s6); column-gap: var(--s6); }
+  .yrs { grid-column: 1 / -1; max-width: 520px; }
 }
 
 /* 手机 */
@@ -325,6 +354,15 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   section:not(.hero) { padding: var(--s16) 0 var(--s8); }
   .sec-head { margin-bottom: var(--s8); }
   .sec-lede { font-size: 16.5px; }
+
+  /* 热图缩到约三分之一，字要放大；星期的标记省掉 */
+  .st b { font-size: 26px; }
+  .st span { font-size: 12.5px; }
+  .contrib-stats { column-gap: var(--s4); padding: var(--s5) 0 var(--s6); }
+  .fig-hm text { font-size: 26px; }
+  .fig-hm .hm-m { font-size: 28px; }
+  .fig-hm .hm-w { display: none; }
+  .contrib { margin-bottom: var(--s12); }
 
   /* 盘上的字在手机上要放大，圈名交给图下面的说明 */
   .fig-orbit .o-n { font-size: 19px; stroke-width: 5px; }

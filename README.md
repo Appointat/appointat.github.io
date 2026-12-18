@@ -17,6 +17,15 @@ open index.html
 
 `index.html` 是生成物，不要手改。
 
+## 更新 GitHub 贡献热图
+
+热图的数据在 `src/contrib.json`。构建时不联网，所以数据不会自己更新。要更新时：
+
+```sh
+node scripts/fetch-contrib.mjs   # 取公开的贡献日历，重写 src/contrib.json
+node build.mjs
+```
+
 ## 截图和检查
 
 `scripts/shoot.mjs` 用 Playwright 的 headless shell 在 1440、820、390 px 三个宽度截图，并检查三件事：页面有没有横向溢出，SVG 里的文字有没有出界，SVG 里的文字有没有互相重叠。
@@ -31,4 +40,4 @@ node shoot.mjs "$PWD/../index.html" "$PWD/../shots" dark   # 深色
 
 ## 内容来源
 
-只用公开的材料：GitHub profile README、公开文章、公开仓库。决定和理由见 `DECISIONS.md`。
+只用公开的材料：GitHub profile README、公开文章、公开仓库、公开的 GitHub 贡献日历。「官方博客」一节的小字是作者自己加的。决定和理由见 `DECISIONS.md`。

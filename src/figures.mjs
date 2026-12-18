@@ -31,6 +31,47 @@ function arrow(a, cls = 'l') {
   return path(body, cls) + head(x1, y1, x2, y2, headCls(cls));
 }
 
+/* ---------- 开源：GitHub 贡献热图 ---------- */
+// 一格是一天，一列是一周（周日在上，和 GitHub 页面一样）。
+// 分档用固定的阈值。GitHub 自己的分档按最大值取四分位：这份数据的最大值是 644，
+// 那样分的话 1 次和 150 次是同一个颜色，所以这里不用。
+export const CONTRIB_BINS = [1, 10, 30, 100];
+export const contribLevel = (c) => CONTRIB_BINS.filter((v) => c >= v).length;
+const dayAt = (from, i) => new Date(Date.parse(from + 'T00:00:00Z') + i * 864e5);
+export function contribStats(d) {
+  let max = 0, maxI = 0, active = 0;
+  d.counts.forEach((c, i) => { if (c > max) { max = c; maxI = i; } if (c > 0) active++; });
+  return { max, maxDate: dayAt(d.from, maxI).toISOString().slice(0, 10), active, days: d.counts.length };
+}
+export function contribMap(d) {
+  const W = 1080, L = 30, TOP = 42, CELL = 13;
+  const dow0 = dayAt(d.from, 0).getUTCDay();
+  const cols = Math.ceil((dow0 + d.counts.length) / 7);
+  const P = (W - L - CELL - 1.5) / (cols - 1);
+  const cells = [[], [], [], [], []];
+  const months = [];
+  d.counts.forEach((c, i) => {
+    const col = Math.floor((dow0 + i) / 7), row = (dow0 + i) % 7;
+    const x = L + col * P, y = TOP + row * P, lv = contribLevel(c);
+    // 没有贡献的日子只画一个小点，让有贡献的日子从纸面上跳出来
+    cells[lv].push(lv ? `M${f(x)} ${f(y)}h${CELL}v${CELL}h-${CELL}z` : `M${f(x + CELL / 2 - 1)} ${f(y + CELL / 2 - 1)}h2v2h-2z`);
+    const day = dayAt(d.from, i);
+    if (day.getUTCDate() === 1) months.push([col, `${day.getUTCMonth() + 1}月`]);
+  });
+  if (months[0][0] >= 3) months.unshift([0, `${dayAt(d.from, 0).getUTCMonth() + 1}月`]);
+  const BOT = TOP + 6 * P + CELL;
+  const b = [];
+  // 最后一个月离右边太近时靠右对齐，手机上放大后才不会出界
+  months.forEach(([col, s]) => b.push(col > cols - 5 ? t(W, TOP - 10, s, 'hm-m', 'end') : t(L + col * P - 1.5, TOP - 10, s, 'hm-m')));
+  [['一', 1], ['三', 3], ['五', 5]].forEach(([s, row]) => b.push(t(L - 12, TOP + row * P + CELL / 2 + 4, s, 'hm-w', 'end')));
+  cells.forEach((c, lv) => c.length && b.push(`<path class="hm-${lv}" d="${c.join('')}"/>`));
+  b.push(`<text class="hm-d" x="${L - 1.5}" y="${f(BOT + 8)}" dy="1em">${d.from}</text>`);
+  b.push(`<text class="hm-d" x="${W}" y="${f(BOT + 8)}" dy="1em" text-anchor="end">${d.to}</text>`);
+  return svg(W, Math.ceil(BOT + 44), `${d.from} 到 ${d.to} 的 GitHub 贡献热图`,
+    `每格一天，颜色越深贡献越多。这段时间一共 ${d.total} 次贡献。`, b, 'fig-hm');
+}
+export const contribKey = (lv) => `<svg class="hm-key" viewBox="0 0 16 16" aria-hidden="true"><path class="hm-${lv}" d="${lv ? 'M2 2h12v12h-12z' : 'M7 7h2v2h-2z'}"/></svg>`;
+
 /* ---------- 首屏：轨迹盘 ---------- */
 // 一圈是一条主题线，顺时针是时间。隆起表示那段时间有公开的工作。
 // 高度只表示「有」或「没有」，所有隆起一样高。
