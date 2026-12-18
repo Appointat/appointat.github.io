@@ -38,16 +38,15 @@ export const site = {
 
 export const hero = {
   eyebrow: 'Appointat · 蚂蚁集团 LLM 算法工程师',
-  h1: '记忆是通往 RSI 的钥匙。',
+  // 标题里的两个词带颜色：蓝 = 记忆，红 = RSI。全页都用这个约定。
+  h1: [['记忆', 'mem'], ['是通往 '], ['RSI', 'rsi'], [' 的钥匙。']],
   lede: [
     '我是 Appointat。我为阿福 app 做 LLM 记忆系统。阿福是蚂蚁集团的 AI 健康应用。我探索并实现 RSI。我也做 LLM 和图计算的结合。',
     'RSI 是递归自我改进（Recursive Self-Improvement），也叫自进化：系统把这一轮得到的规则和工具留下来，用它们改进下一轮的自己。',
   ],
-  facts: [
-    { k: '现在', v: ['蚂蚁集团 LLM 算法工程师', '阿福 app 的 LLM 记忆系统', 'RSI 的探索与实现', 'LLM × 图计算'] },
-    { k: '此前', v: ['CAMEL-AI 核心维护者，2023–2024', 'DB-GPT GraphRAG 模块维护者，2024', 'Chat2Graph 第一贡献者'] },
-    { k: '奖项', v: ['蚂蚁集团 AI X-STAR（AI 先锋奖），2026', '蚂蚁集团开源先锋奖，2024', 'MCM/ICM 2022 特等奖，前 0.16%'] },
-  ],
+  figNote: '一圈是一条主题线，由内到外是 LLM × 图、智能体、记忆、RSI。时间沿顺时针走。隆起表示那段时间有公开的工作：平台是持续的一段，尖峰是一次发布或一次贡献。所有隆起一样高。外圈的粗线是实习，菱形是奖项。只知道年份的条目画满整年，或者画在年中。',
+  legendTitle: '图上的编号',
+  awards: { k: '奖项', v: ['蚂蚁集团 AI X-STAR（AI 先锋奖），2026', '蚂蚁集团开源先锋奖，2024', 'MCM/ICM 2022 特等奖，前 0.16%'] },
 };
 
 export const scales = {
@@ -269,7 +268,7 @@ export const rsi = {
 export const projects = {
   id: 'oss', num: '06', nav: '开源',
   title: '开源项目和角色',
-  lede: '每行右边的色点表示这个项目属于哪条主题线。',
+  lede: '每行右边的点表示这个项目属于哪条主题线。',
   rows: [
     { name: 'Chat2Graph', href: L.c2g, what: '基于全 Graph 结构构建的 Agentic System', tags: ['agt', 'graph', 'mem'],
       role: [['第一贡献者（commits 与代码行均第一）。'], ['OSPP 2025 导师', L.ospp], ['。']] },

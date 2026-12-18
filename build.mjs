@@ -16,22 +16,43 @@ const rich = (v) => (typeof v === 'string' ? esc(v) : v.map(([s, href]) => (href
 
 const secHead = (s) => `
   <header class="sec-head">
-    <p class="num">${s.num}</p>
+    <p class="num"><span>${s.num}</span><span>${esc(s.nav)}</span></p>
     <h2>${esc(s.title)}</h2>
     ${s.lede ? `<p class="sec-lede">${esc(s.lede)}</p>` : ''}
   </header>`;
 
 /* ---------- 各节 ---------- */
 
-const heroHtml = () => `
+const heroHtml = () => {
+  const h = C.hero;
+  const items = F.orbitItems(C.timeline);
+  return `
 <section class="hero" id="top">
-  <p class="eyebrow">${esc(C.hero.eyebrow)}</p>
-  <h1>${esc(C.hero.h1)}</h1>
-  <div class="lede">${C.hero.lede.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-  <dl class="facts">
-    ${C.hero.facts.map((f) => `<div><dt>${esc(f.k)}</dt>${f.v.map((v, i) => `<dd${i === 0 ? ' class="first"' : ''}>${esc(v)}</dd>`).join('')}</div>`).join('\n    ')}
-  </dl>
+  <div class="hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">${esc(h.eyebrow)}</p>
+      <h1>${h.h1.map(([s, th]) => (th ? `<span class="t-${th}">${esc(s)}</span>` : esc(s))).join('')}</h1>
+      <div class="lede">${h.lede.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+    </div>
+    <figure class="hero-fig">
+      ${F.orbit(C.timeline)}
+      <figcaption><b>读法</b>${esc(h.figNote)}</figcaption>
+    </figure>
+  </div>
+  <div class="hero-strip">
+    <div class="legend">
+      <p class="k">${esc(h.legendTitle)}</p>
+      <ol>
+        ${items.map((i) => `<li class="t-${i.lane}"><span class="n">${String(i.n).padStart(2, '0')}</span><span>${esc(i.long ?? i.label)}</span><span class="when">${esc(i.when)}</span></li>`).join('\n        ')}
+      </ol>
+    </div>
+    <div class="awards">
+      <p class="k">${esc(h.awards.k)}</p>
+      <ul>${h.awards.v.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
+    </div>
+  </div>
 </section>`;
+};
 
 const scalesHtml = () => {
   const s = C.scales;
@@ -83,7 +104,7 @@ const claimHtml = (c) => `
       ${c.eg ? `<p class="eg"><b>例子</b>${esc(c.eg)}</p>` : ''}
       ${srcLine(c.src)}
     </div>
-    ${c.fig ? `<figure class="claim-fig">${F[c.fig]()}${c.cap ? `<figcaption>${esc(c.cap)}</figcaption>` : ''}</figure>` : ''}
+    ${c.fig ? `<figure class="claim-fig"><p class="fig-k" aria-hidden="true"><b>图 ${c.id}</b><span>${esc(c.figK ?? '')}</span></p>${F[c.fig]()}${c.cap ? `<figcaption>${esc(c.cap)}</figcaption>` : ''}</figure>` : ''}
   </article>`;
 
 const themeHtml = (th) => `
@@ -162,7 +183,7 @@ const backgroundHtml = () => {
 /* ---------- 页面 ---------- */
 
 const navItems = [C.scales, C.timeline, ...C.themes, C.rsi, C.projects, C.writing, C.background];
-const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1c1b18"/><path d="M9 23 16 8l7 15M12 18h8" fill="none" stroke="#f5f2ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>')}`;
+const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#111318"/><circle cx="12" cy="16" r="5" fill="#3d7bff"/><circle cx="21" cy="16" r="5" fill="#ff5a3a"/></svg>')}`;
 
 const html = `<!doctype html>
 <html lang="zh-CN">

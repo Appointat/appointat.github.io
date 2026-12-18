@@ -49,6 +49,11 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
   report.svg.forEach((l) => console.log('  ' + l));
   if (errs.length) console.log('  console errors:', errs);
   await page.screenshot({ path: `${out}/${name}-${scheme}-full.png`, fullPage: true });
+  if (name === 'desktop') {
+    await page.locator('.hero-fig').screenshot({ path: `${out}/${name}-${scheme}-orbit.png` });
+    const figs = page.locator('.claim-fig');
+    for (let i = 0; i < await figs.count(); i++) await figs.nth(i).screenshot({ path: `${out}/${name}-${scheme}-fig-${String(i + 1).padStart(2, '0')}.png` });
+  }
   if (name !== 'tablet') {
     await page.addStyleTag({ content: '.top{position:static!important}' }); // 分节截图时不让吸顶栏盖住内容
     const ids = ['top', 'scales', 'path', 'memory', 'agents', 'rsi', 'oss', 'writing', 'background'];
@@ -57,6 +62,7 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
   if (name === 'mobile') {
     const figs = page.locator('.claim-fig');
     for (let i = 0; i < await figs.count(); i++) await figs.nth(i).screenshot({ path: `${out}/${name}-${scheme}-fig-${String(i + 1).padStart(2, '0')}.png` });
+    await page.locator('.hero-fig').screenshot({ path: `${out}/${name}-${scheme}-orbit.png` });
     await page.locator('.small-claims').screenshot({ path: `${out}/${name}-${scheme}-rsi-small.png` });
   }
   await ctx.close();
