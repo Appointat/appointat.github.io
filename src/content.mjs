@@ -91,7 +91,7 @@ export const timeline = {
     { lane: 'work', kind: 'bar', from: 2023, to: 2023, row: 0, label: 'Synopsys/Ansys 实习', when: '2023', long: 'Synopsys/Ansys 算法实习' },
     // 实习在 2025 年内结束，Infra 工程师在 2025 年内开始，月份没有公开：两段的交接画在 2025 年中。
     { lane: 'work', kind: 'bar', from: 2024, to: 2025, t1: 2025.5, row: 0, label: '蚂蚁集团 · 实习', when: '2024–2025', long: '蚂蚁集团实习' },
-    { lane: 'work', kind: 'bar', from: 2025, to: 2026, t0: 2025.5, t1: 2026 + 5 / 12, row: 0, label: 'Infra 工程师', when: '2025 至 2026-06', long: 'Infra 工程师' },
+    { lane: 'work', kind: 'bar', from: 2025, to: 2026, t0: 2025.5, t1: 2026 + 5 / 12, row: 0, label: '蚂蚁集团 · Infra 工程师', when: '2025 至 2026-06', long: '蚂蚁集团 Infra 工程师' },
     { lane: 'work', kind: 'bar', from: 2026, to: 2026, t0: 2026 + 5 / 12, open: true, row: 0, label: '蚂蚁集团 · LLM 算法工程师', when: '2026-06 至今', long: '蚂蚁集团 LLM 算法工程师' },
 
     { lane: 'award', kind: 'chip', year: 2022, row: 0, label: 'MCM/ICM 特等奖（前 0.16%）', when: '2022' },
@@ -333,7 +333,7 @@ export const background = {
   title: '背景和奖项',
   cols: [
     { k: '背景', items: [
-      [['蚂蚁集团 LLM 算法工程师，2026-06 至今']], [['Infra 工程师，2025 至 2026-06']], [['蚂蚁集团实习，2024–2025']], [['Synopsys/Ansys 算法实习，2023']],
+      [['蚂蚁集团 LLM 算法工程师，2026-06 至今']], [['蚂蚁集团 Infra 工程师，2025 至 2026-06']], [['蚂蚁集团实习，2024–2025']], [['Synopsys/Ansys 算法实习，2023']],
     ] },
     { k: '奖项', items: [
       [['蚂蚁集团 AI X-STAR（AI 先锋奖），2026']],
