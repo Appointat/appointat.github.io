@@ -86,7 +86,8 @@ const ORBIT_RINGS = [ // 由内到外
 ];
 const ORBIT_T0 = 2022, ORBIT_T1 = 2027.15, ORBIT_NOW = 2026.96;
 
-const itemSpan = (it) => (it.kind === 'bar' ? [it.from, it.to + 1] : [it.at[0] + (it.at[1] - 0.5) / 12, null]);
+// 条形默认画满 from 到 to 的整年。t0 / t1 给出更细的起止（小数年）。open 表示一直到现在。
+const itemSpan = (it) => (it.kind === 'bar' ? [it.t0 ?? it.from, it.t1 ?? it.to + 1] : [it.at[0] + (it.at[1] - 0.5) / 12, null]);
 
 // 图上编号的条目：四条主题线上的工作，按开始时间排序。首屏的图例用同一份数据。
 export function orbitItems(tl) {
@@ -124,9 +125,9 @@ export function orbit(tl) {
   [0.36, ...ORBIT_RINGS.map((q) => q.r)].forEach((r) => b.push(ring(r, 'o-ring')));
   for (let yr = ORBIT_T0; yr <= 2027; yr++) b.push(path([P(0.36, ang(yr)), P(1.045, ang(yr))], 'o-spoke'));
 
-  // 外圈：实习是粗线，奖项是菱形
+  // 外圈：工作经历是粗线，奖项是菱形
   tl.items.filter((it) => it.lane === 'work' && it.kind === 'bar')
-    .forEach((it) => b.push(path(arc(1.0, it.from + 0.02, it.to + 0.98), 'o-work')));
+    .forEach((it) => b.push(path(arc(1.0, itemSpan(it)[0] + 0.02, it.open ? ORBIT_NOW : itemSpan(it)[1] - 0.02), 'o-work')));
   const byYear = {};
   tl.items.filter((it) => it.lane === 'award').forEach((it) => (byYear[it.year] ??= []).push(it));
   Object.entries(byYear).forEach(([yr, its]) => its.forEach((it, i) => {
@@ -177,7 +178,7 @@ export function orbit(tl) {
 
   // 现在
   b.push(path([P(0.36, ang(ORBIT_NOW)), P(1.045, ang(ORBIT_NOW))], 'o-nowline'));
-  tl.items.filter((it) => it.kind === 'now').forEach((it) => {
+  tl.items.filter((it) => it.kind === 'now' || it.open).forEach((it) => {
     const r = it.lane === 'work' ? 1.0 : ORBIT_RINGS.filter((q) => q.lane === it.lane).pop().r;
     const [x, y] = P(r, ang(ORBIT_NOW));
     b.push(`<circle class="o-now lane-${it.lane}" cx="${f(x)}" cy="${f(y)}" r="4.5"/>`);
@@ -187,7 +188,7 @@ export function orbit(tl) {
 
   // 缺口里的圈名
   const gap = (136 * Math.PI) / 180;
-  [['LLM × 图', 0.46, 'graph'], ['智能体', 0.6, 'agt'], ['记忆', 0.78, 'mem'], ['RSI', 0.92, 'rsi']].forEach(([s, r, lane]) => {
+  [['LLM × Graph', 0.46, 'graph'], ['智能体', 0.6, 'agt'], ['记忆', 0.78, 'mem'], ['RSI', 0.92, 'rsi']].forEach(([s, r, lane]) => {
     const [x, y] = P(r, gap);
     b.push(`<g class="lane-${lane}">${t(x, y + 4, s, 'o-lane', 'middle')}</g>`);
   });
@@ -198,7 +199,7 @@ export function orbit(tl) {
   b.push(t(cx, cy + 25, '项公开工作', 'o-c3', 'middle'));
 
   return svg(W, H, '2022 到 2026 年的轨迹盘',
-    `一张倾斜的圆盘。由内到外有四圈：LLM 乘图、智能体、记忆、RSI。时间沿顺时针方向从 2022 年走到现在。盘上有 ${shapes.length} 处隆起，每一处是一项公开的工作，下面的列表按编号列出它们。`, b, 'fig-orbit');
+    `一张倾斜的圆盘。由内到外有四圈：LLM 乘 Graph、智能体、记忆、RSI。时间沿顺时针方向从 2022 年走到现在。盘上有 ${shapes.length} 处隆起，每一处是一项公开的工作，下面的列表按编号列出它们。`, b, 'fig-orbit');
 }
 
 /* ---------- 记忆 ---------- */
@@ -522,10 +523,11 @@ export function timelineSvg(tl) {
     const cy = ly + it.row * ROW + ROW / 2;
     const g = [];
     if (it.kind === 'bar') {
-      const x1 = xOf(it.from) + 2, x2 = xOf(it.to + 1) - 2;
-      g.push(`<rect class="tl-bar" x="${x1}" y="${cy - 11}" width="${x2 - x1}" height="22"/>`);
+      const [t0, t1] = itemSpan(it);
+      const x1 = f(xOf(t0) + 2), x2 = it.open ? W : f(xOf(t1) - 2); // 还在做的工作一直画到「现在」一栏的右边
+      g.push(`<rect class="tl-bar" x="${x1}" y="${cy - 11}" width="${f(x2 - x1)}" height="22"/>`);
       g.push(`<path class="tl-cap" d="M${x1} ${cy - 11} V${cy + 11}"/>`);
-      g.push(t(x1 + 10, cy + 4.5, it.label, 'tl-t'));
+      g.push(t(x1 + 10, cy + 4.5, it.label, it.open ? 'tl-t tl-tb' : 'tl-t'));
     } else if (it.kind === 'point' || it.kind === 'post') {
       const cx = f(xOf(it.at[0], it.at[1]));
       g.push(`<circle class="${it.kind === 'post' ? 'tl-ring' : 'tl-dot'}" cx="${cx}" cy="${cy}" r="4.5"/>`);
@@ -550,5 +552,5 @@ export function timelineSvg(tl) {
     `</g>`);
 
   return svg(W, BOT + 36, '2022 到 2026 年的轨迹，按主题分成六条线',
-    '横向是时间，纵向是六条线：工作、奖项、记忆与检索、智能体、LLM 乘图、RSI。下面的列表有同样的内容。', b, 'fig-tl');
+    '横向是时间，纵向是六条线：工作、奖项、记忆与检索、智能体、LLM 乘 Graph、RSI。下面的列表有同样的内容。', b, 'fig-tl');
 }

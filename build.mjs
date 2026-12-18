@@ -81,9 +81,9 @@ const scalesHtml = () => {
 
 const timelineHtml = () => {
   const tl = C.timeline;
-  const groups = [['现在', tl.items.filter((i) => i.kind === 'now')]];
+  const groups = [['现在', tl.items.filter((i) => i.kind === 'now' || i.open)]];
   [...tl.years].reverse().forEach((yr) => {
-    const its = tl.items.filter((i) => i.kind !== 'now' && (i.to ?? i.year ?? i.at?.[0] ?? i.from) === yr)
+    const its = tl.items.filter((i) => i.kind !== 'now' && !i.open && (i.to ?? i.year ?? i.at?.[0] ?? i.from) === yr)
       .sort((x, y) => (y.at?.[1] ?? 0) - (x.at?.[1] ?? 0));
     if (its.length) groups.push([String(yr), its]);
   });

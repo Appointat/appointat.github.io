@@ -33,7 +33,7 @@ export const L = {
 export const site = {
   name: 'Appointat',
   title: 'Appointat：记忆是通往 RSI 的钥匙',
-  description: 'Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × 图计算。',
+  description: 'Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × Graph。',
   updated: '2026-12-18',
 };
 
@@ -42,15 +42,15 @@ export const hero = {
   // 标题里的两个词带颜色：蓝 = 记忆，红 = RSI。全页都用这个约定。
   h1: [['记忆', 'mem'], ['是通往 '], ['RSI', 'rsi'], [' 的钥匙。']],
   lede: [
-    '我为阿福 app 做 LLM 记忆系统。阿福是蚂蚁集团的 AI 健康应用。我探索并实现 RSI。我也做 LLM 和图计算的结合。',
+    '我为蚂蚁阿福 app 做 LLM 记忆系统。现在是算法工程师，以前是 Infra 工程师，再往前是 AI Agent 工程师。奇妙的旅程……',
     'RSI 是递归自我改进（Recursive Self-Improvement），也叫自进化：系统把这一轮得到的规则和工具留下来，用它们改进下一轮的自己。',
   ],
   // 读法：每行先给图上的元素，再给它的含义。
   reading: [
-    ['圈', '一圈是一条主题线。由内到外：LLM × 图、智能体、记忆、RSI。'],
+    ['圈', '一圈是一条主题线。由内到外：LLM × Graph、智能体、记忆、RSI。'],
     ['时间', '沿顺时针方向前进，从 2022 年到现在。'],
     ['隆起', '这段时间有公开的工作。平台是持续的一段工作，尖峰是一次发布或一次贡献。隆起的高度都相同，不表示工作量。'],
-    ['外圈', '粗线是实习，菱形是奖项。'],
+    ['外圈', '粗线是工作经历，菱形是奖项。'],
     ['年份', '有些条目只公开了年份：持续的工作画满整年，奖项画在年中。'],
   ],
   legendTitle: '图上的编号',
@@ -84,13 +84,15 @@ export const timeline = {
     { id: 'award', name: '奖项', rows: 2 },
     { id: 'mem', name: '记忆与检索', rows: 2 },
     { id: 'agt', name: '智能体', rows: 2 },
-    { id: 'graph', name: 'LLM × 图', rows: 1 },
+    { id: 'graph', name: 'LLM × Graph', rows: 1 },
     { id: 'rsi', name: 'RSI', rows: 1 },
   ],
   items: [
     { lane: 'work', kind: 'bar', from: 2023, to: 2023, row: 0, label: 'Synopsys/Ansys 实习', when: '2023', long: 'Synopsys/Ansys 算法实习' },
-    { lane: 'work', kind: 'bar', from: 2024, to: 2025, row: 0, label: '蚂蚁集团 · 实习', when: '2024–2025', long: '蚂蚁集团实习' },
-    { lane: 'work', kind: 'now', row: 0, label: '蚂蚁集团 LLM 算法工程师' },
+    // 实习在 2025 年内结束，Infra 工程师在 2025 年内开始，月份没有公开：两段的交接画在 2025 年中。
+    { lane: 'work', kind: 'bar', from: 2024, to: 2025, t1: 2025.5, row: 0, label: '蚂蚁集团 · 实习', when: '2024–2025', long: '蚂蚁集团实习' },
+    { lane: 'work', kind: 'bar', from: 2025, to: 2026, t0: 2025.5, t1: 2026 + 5 / 12, row: 0, label: 'Infra 工程师', when: '2025 至 2026-06', long: 'Infra 工程师' },
+    { lane: 'work', kind: 'bar', from: 2026, to: 2026, t0: 2026 + 5 / 12, open: true, row: 0, label: '蚂蚁集团 · LLM 算法工程师', when: '2026-06 至今', long: '蚂蚁集团 LLM 算法工程师' },
 
     { lane: 'award', kind: 'chip', year: 2022, row: 0, label: 'MCM/ICM 特等奖（前 0.16%）', when: '2022' },
     { lane: 'award', kind: 'chip', year: 2022, row: 1, label: '国家奖学金 · 校长奖学金', when: '2022' },
@@ -111,12 +113,12 @@ export const timeline = {
 
     { lane: 'graph', kind: 'bar', from: 2024, to: 2024, row: 0, label: 'DB-GPT · GraphRAG 模块维护者', when: '2024', long: 'DB-GPT：GraphRAG 模块维护者' },
     { lane: 'graph', kind: 'point', at: [2026, 2], row: 0, side: 'r', label: 'GeaFlow · CASTS', when: '2026-02', long: 'Apache GeaFlow：CASTS，图遍历上的 LLM 推理算子' },
-    { lane: 'graph', kind: 'now', row: 0, label: 'LLM × 图计算' },
+    { lane: 'graph', kind: 'now', row: 0, label: 'LLM × Graph' },
 
     { lane: 'rsi', kind: 'post', at: [2026, 12], row: 0, side: 'l', label: '可规模化的 Verifier', when: '2026-12', long: '文章：可规模化的 Verifier 是 RSI 的核心' },
     { lane: 'rsi', kind: 'now', row: 0, label: 'RSI 系统：已初步建立' },
   ],
-  note: 'Chat2Graph 是图原生的智能体系统，它也属于「LLM × 图」这条线。CAMEL-Scale 等较小的条目见「开源」一节。',
+  note: '实习和 Infra 工程师在 2025 年内交接，月份没有公开，图上画在年中。Chat2Graph 是图原生的智能体系统，它也属于「LLM × Graph」这条线。CAMEL-Scale 等较小的条目见「开源」一节。',
 };
 
 // 三组看法。每条：statement 是原话的短句化；body 是解释；eg 是例子；src 是出处；fig 是图的名字。
@@ -331,7 +333,7 @@ export const background = {
   title: '背景和奖项',
   cols: [
     { k: '背景', items: [
-      [['蚂蚁集团 LLM 算法工程师']], [['蚂蚁集团实习，2024–2025']], [['Synopsys/Ansys 算法实习，2023']],
+      [['蚂蚁集团 LLM 算法工程师，2026-06 至今']], [['Infra 工程师，2025 至 2026-06']], [['蚂蚁集团实习，2024–2025']], [['Synopsys/Ansys 算法实习，2023']],
     ] },
     { k: '奖项', items: [
       [['蚂蚁集团 AI X-STAR（AI 先锋奖），2026']],
@@ -344,4 +346,4 @@ export const background = {
   ],
 };
 
-export const themeNames = { mem: '记忆与检索', agt: '智能体', graph: 'LLM × 图', rsi: 'RSI', work: '工作', award: '奖项' };
+export const themeNames = { mem: '记忆与检索', agt: '智能体', graph: 'LLM × Graph', rsi: 'RSI', work: '工作', award: '奖项' };
