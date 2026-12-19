@@ -42,7 +42,7 @@ export const hero = {
   // 标题里的两个词带颜色：蓝 = 记忆，红 = RSI。全页都用这个约定。
   h1: [['记忆', 'mem'], ['是通往 '], ['RSI', 'rsi'], [' 的钥匙。']],
   lede: [
-    '我为蚂蚁阿福 app 做 LLM 记忆系统。现在是算法工程师，以前是 Infra 工程师，再往前是 AI Agent 工程师。奇妙的旅程……',
+    '我为蚂蚁阿福 app 做 LLM 记忆系统，还为它训练了决策模型。现在是算法工程师，以前是 Infra 工程师，再往前是 AI Agent 工程师。奇妙的旅程……',
     'RSI 是递归自我改进（Recursive Self-Improvement），也叫自进化：系统把这一轮得到的规则和工具留下来，用它们改进下一轮的自己。',
   ],
   // 读法：每行先给图上的元素，再给它的含义。
@@ -104,7 +104,8 @@ export const timeline = {
     { lane: 'mem', kind: 'post', at: [2025, 10], row: 0, side: 'l', label: 'DeepSeek-OCR 与记忆系统', when: '2025-10', long: '文章：用 8500 字解析 DeepSeek OCR 与记忆系统' },
     { lane: 'mem', kind: 'post', at: [2026, 4], row: 1, side: 'l', label: 'Memory 架构与思考', when: '2026-04', long: '文章：几万字都讲不明白的 Memory 架构与思考' },
     { lane: 'mem', kind: 'post', at: [2026, 8], row: 0, side: 'l', label: '参数化 Memory', when: '2026-08', long: '文章：参数化 Memory 漫谈' },
-    { lane: 'mem', kind: 'now', row: 0.5, label: '阿福 app 的 LLM 记忆系统' },
+    { lane: 'mem', kind: 'now', row: 0, label: '阿福 app 的 LLM 记忆系统' },
+    { lane: 'mem', kind: 'now', row: 1, label: '决策模型 · 用于这个记忆系统', long: '决策模型：我训练的，用于阿福 app 的记忆系统' },
 
     { lane: 'agt', kind: 'bar', from: 2023, to: 2024, row: 0, label: 'CAMEL-AI · 核心维护者', when: '2023–2024', long: 'CAMEL-AI：核心维护者' },
     { lane: 'agt', kind: 'bar', from: 2024, to: 2025, row: 1, label: 'Chat2Graph · 第一贡献者 · OSPP 2025 导师', when: '2024–2025', long: 'Chat2Graph：第一贡献者，OSPP 2025 导师' },

@@ -178,7 +178,8 @@ export function orbit(tl) {
 
   // 现在
   b.push(path([P(0.36, ang(ORBIT_NOW)), P(1.045, ang(ORBIT_NOW))], 'o-nowline'));
-  tl.items.filter((it) => it.kind === 'now' || it.open).forEach((it) => {
+  // 一条线上只画一个点，即使它有两件「现在」的事。
+  tl.items.filter((it, i, all) => (it.kind === 'now' || it.open) && all.findIndex((q) => (q.kind === 'now' || q.open) && q.lane === it.lane) === i).forEach((it) => {
     const r = it.lane === 'work' ? 1.0 : ORBIT_RINGS.filter((q) => q.lane === it.lane).pop().r;
     const [x, y] = P(r, ang(ORBIT_NOW));
     b.push(`<circle class="o-now lane-${it.lane}" cx="${f(x)}" cy="${f(y)}" r="4.5"/>`);
