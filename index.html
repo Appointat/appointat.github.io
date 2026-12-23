@@ -701,8 +701,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       <p>一条经验先在人的记忆里。然后它变成评审意见，再变成取舍与案例，再变成机器门禁，最后退休。</p>
       <p>人只在最左端出手一次。之后，这条经验对所有 agent 生效。</p>
       <p>只写在散文里的规则不算数。只有机器会执行的规则，才通到下一次决策。</p>
-      
-      
+      <p class="eg"><b>例子</b>一次训练实验发现，题库里有一道题的答案标错了。训练 agent 不能改题，只能提交依据。独立的题库 agent 复核，又查出相邻的错误。经我确认，题库修订了 11 个用例里的 29 处答案。我们用新答案重新评分：新模型净多答对 5 道题，但归到错的人名下的题从 16 道增到 24 道。这个版本没有通过。</p>
+      <p class="src">出处：<a href="https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g" target="_blank" rel="noopener">可规模化的 Verifier 是 RSI 的核心</a>，公众号「阿里技术」</p>
     </div>
     <figure class="claim-fig"><p class="fig-k" aria-hidden="true"><b>图 R2</b><span></span></p><svg class="fig " viewBox="0 0 360 222" role="img" aria-label="裁决的沉淀：从人的记忆到机器门禁，再到退休" xmlns="http://www.w3.org/2000/svg"><title>裁决的沉淀：从人的记忆到机器门禁，再到退休</title><desc>一条经验沿五级台阶单向下沉：人的记忆，评审意见，取舍与案例，机器门禁，退休。人只在第一级出手一次。从机器门禁起，这条经验对所有 agent 生效。</desc><path class="fa" d="M12 56 L79 56 L79 88 L146 88 L146 120 L213 120 L213 152 L280 152 L280 184 L347 184 V214 H12Z"/><path class="l" d="M12 56 L79 56 L79 88 L146 88 L146 120 L213 120 L213 152"/><path class="la la-b" d="M213 152 L280 152"/><path class="l" d="M280 152 L280 184"/><path class="l dash" d="M280 184 L347 184"/><path class="h" d="M79 77 L75.9 70.5 L82.1 70.5Z"/><path class="h" d="M146 109 L142.9 102.5 L149.1 102.5Z"/><path class="h" d="M213 141 L209.9 134.5 L216.1 134.5Z"/><path class="h" d="M280 173 L276.9 166.5 L283.1 166.5Z"/><text x="12" y="45" class="b">人的记忆</text><text x="112.5" y="79" class="b" text-anchor="middle">评审意见</text><text x="179.5" y="111" class="b" text-anchor="middle">取舍与案例</text><text x="246.5" y="143" class="b acc" text-anchor="middle">机器门禁</text><text x="313.5" y="175" class="b" text-anchor="middle">退休</text><circle class="fi" cx="16" cy="56" r="4"/><text x="12" y="24" class="s">人只在这里出手一次</text><path class="l2" d="M246.5 102 L246.5 128"/><text x="347" y="97" class="s" text-anchor="end">从这里起，对所有 agent 生效</text></svg></figure>
   </article>
@@ -737,7 +737,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     <p>先展示，后提问。人的决定只有四种：</p>
     <ul><li>选</li><li>否决</li><li>放行</li><li>退休</li></ul>
   </div>
-  <p class="status"><b>现状</b>我们已经初步建立了 RSI 系统。我的 GitHub profile 上的 commit 热图可以说明这一点：2026 年 12 月前的几周里，有一千多个 commits。相关技术保密。 <a href="#contrib">本页的贡献热图</a><span aria-hidden="true"> · </span><a href="https://github.com/Appointat" target="_blank" rel="noopener">GitHub profile</a></p>
+  <p class="status"><b>现状</b>我们已经初步建立了 RSI 系统。在文章记录的三个月里，编码 agent 的基座没有换，变的是外围系统。起初，人要逐条读对话，才能确认模型有没有混淆提问者和患者。现在，新开的 agent 能生成只差一句话的对照样本，用状态机标注，再逐题核对。上一轮确认的规则，变成了下一轮能独立执行的检查。未公开的技术细节保密。 <a href="https://mp.weixin.qq.com/s/Xr9XOivxSeLlcl_PMh_F7g" target="_blank" rel="noopener">文章：可规模化的 Verifier 是 RSI 的核心</a></p>
 </section>
 
 <section id="oss">
