@@ -4,7 +4,7 @@
   --surface: #fdfcfa;
   --ink: #111318;
   --ink-2: #454952;
-  --ink-3: #7d818a;
+  --ink-3: #686c75;
   --line: #dddbd3;
   --line-2: #c4c2b9;
 
@@ -333,8 +333,17 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .posts li, .bg-cols { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); }
   .post-meta { flex-direction: row; gap: var(--s4); align-items: center; }
   .bg-cols div + div { margin-top: var(--s6); }
-  .top nav { display: none; }
+  /* 目录换到第二行。向下滚动时第一行移出屏幕，只有目录吸顶。 */
+  html { scroll-padding-top: 60px; }
+  .top { top: -53px; }
+  .top .wrap { flex-wrap: wrap; height: auto; row-gap: 0; }
+  .brand, .gh { margin: 12px 0; }
+  .brand { height: 28px; }
   .gh { margin-left: auto; }
+  .top nav { order: 1; flex: 0 0 100%; margin: 0; gap: var(--s3); justify-content: space-between; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { flex: none; padding: 0; line-height: 43px; }
+  .top nav a:focus-visible { outline-offset: -2px; }
   .contrib-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s6); column-gap: var(--s6); }
   .yrs { grid-column: 1 / -1; max-width: 520px; }
 }

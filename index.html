@@ -6,6 +6,17 @@
 <title>Appointat：记忆是通往 RSI 的钥匙</title>
 <meta name="description" content="Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × Graph。">
 <meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://appointat.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://appointat.github.io/">
+<meta property="og:title" content="Appointat：记忆是通往 RSI 的钥匙">
+<meta property="og:description" content="Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × Graph。">
+<meta property="og:image" content="https://appointat.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="记忆是通往 RSI 的钥匙。右侧是 2022 到 2026 年的轨迹盘。">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23111318%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2216%22%20r%3D%225%22%20fill%3D%22%233d7bff%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2216%22%20r%3D%225%22%20fill%3D%22%23ff5a3a%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* 设计变量。底色亮，字近黑。强调色只有两个：蓝 = 记忆，红 = RSI。其余主题用墨色。 */
@@ -14,7 +25,7 @@
   --surface: #fdfcfa;
   --ink: #111318;
   --ink-2: #454952;
-  --ink-3: #7d818a;
+  --ink-3: #686c75;
   --line: #dddbd3;
   --line-2: #c4c2b9;
 
@@ -343,8 +354,17 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .posts li, .bg-cols { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); }
   .post-meta { flex-direction: row; gap: var(--s4); align-items: center; }
   .bg-cols div + div { margin-top: var(--s6); }
-  .top nav { display: none; }
+  /* 目录换到第二行。向下滚动时第一行移出屏幕，只有目录吸顶。 */
+  html { scroll-padding-top: 60px; }
+  .top { top: -53px; }
+  .top .wrap { flex-wrap: wrap; height: auto; row-gap: 0; }
+  .brand, .gh { margin: 12px 0; }
+  .brand { height: 28px; }
   .gh { margin-left: auto; }
+  .top nav { order: 1; flex: 0 0 100%; margin: 0; gap: var(--s3); justify-content: space-between; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { flex: none; padding: 0; line-height: 43px; }
+  .top nav a:focus-visible { outline-offset: -2px; }
   .contrib-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s6); column-gap: var(--s6); }
   .yrs { grid-column: 1 / -1; max-width: 520px; }
 }

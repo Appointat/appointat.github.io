@@ -35,6 +35,8 @@ export const site = {
   title: 'Appointat：记忆是通往 RSI 的钥匙',
   description: 'Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × Graph。',
   updated: '2026-12-18',
+  url: 'https://appointat.github.io/',
+  ogAlt: '记忆是通往 RSI 的钥匙。右侧是 2022 到 2026 年的轨迹盘。',
 };
 
 export const hero = {

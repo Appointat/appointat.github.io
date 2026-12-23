@@ -227,6 +227,17 @@ const html = `<!doctype html>
 <title>${esc(C.site.title)}</title>
 <meta name="description" content="${esc(C.site.description)}">
 <meta name="color-scheme" content="light dark">
+<link rel="canonical" href="${C.site.url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="${C.site.url}">
+<meta property="og:title" content="${esc(C.site.title)}">
+<meta property="og:description" content="${esc(C.site.description)}">
+<meta property="og:image" content="${C.site.url}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(C.site.ogAlt)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${favicon}">
 <style>
 ${css}
