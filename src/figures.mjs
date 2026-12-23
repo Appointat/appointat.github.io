@@ -31,6 +31,10 @@ function arrow(a, cls = 'l') {
   return path(body, cls) + head(x1, y1, x2, y2, headCls(cls));
 }
 
+// 沿路径移动的点：表示过程的方向和先后。静态的图已经完整，所以关掉动画时它不显示。
+const run = (d, cls = 'fi', dur = 5, delay = 0, r = 3.6) =>
+  `<circle class="run ${cls}" r="${r}" style="offset-path:path('${typeof d === 'string' ? d : `M${pts(d)}`}');--d:${dur}s;--w:${f(delay)}s"/>`;
+
 /* ---------- 开源：GitHub 贡献热图 ---------- */
 // 一格是一天，一列是一周（周日在上，和 GitHub 页面一样）。
 // 分档用固定的阈值。GitHub 自己的分档按最大值取四分位：这份数据的最大值是 644，
@@ -44,18 +48,20 @@ export function contribStats(d) {
   return { max, maxDate: dayAt(d.from, maxI).toISOString().slice(0, 10), active, days: d.counts.length };
 }
 export function contribMap(d) {
-  const W = 1080, L = 30, TOP = 42, CELL = 13;
+  const W = 1080, L = 30, BARS = 84, TOP = BARS + 48, CELL = 13;
   const dow0 = dayAt(d.from, 0).getUTCDay();
   const cols = Math.ceil((dow0 + d.counts.length) / 7);
   const P = (W - L - CELL - 1.5) / (cols - 1);
-  const cells = [[], [], [], [], []];
+  const cells = [[], [], [], [], []], weeks = Array(cols).fill(0);
   const months = [];
   d.counts.forEach((c, i) => {
     const col = Math.floor((dow0 + i) / 7), row = (dow0 + i) % 7;
     const x = L + col * P, y = TOP + row * P, lv = contribLevel(c);
     // 没有贡献的日子只画一个小点，让有贡献的日子从纸面上跳出来
-    cells[lv].push(lv ? `M${f(x)} ${f(y)}h${CELL}v${CELL}h-${CELL}z` : `M${f(x + CELL / 2 - 1)} ${f(y + CELL / 2 - 1)}h2v2h-2z`);
     const day = dayAt(d.from, i);
+    weeks[col] += c;
+    // 有贡献的日子各自成格，鼠标停上去能看到日期和次数
+    cells[lv].push(lv ? `<path d="M${f(x)} ${f(y)}h${CELL}v${CELL}h-${CELL}z"><title>${day.toISOString().slice(0, 10)}：${c} 次</title></path>` : `M${f(x + CELL / 2 - 1)} ${f(y + CELL / 2 - 1)}h2v2h-2z`);
     if (day.getUTCDate() === 1) months.push([col, `${day.getUTCMonth() + 1}月`]);
   });
   if (months[0][0] >= 3) months.unshift([0, `${dayAt(d.from, 0).getUTCMonth() + 1}月`]);
@@ -64,11 +70,18 @@ export function contribMap(d) {
   // 最后一个月离右边太近时靠右对齐，手机上放大后才不会出界
   months.forEach(([col, s]) => b.push(col > cols - 5 ? t(W, TOP - 10, s, 'hm-m', 'end') : t(L + col * P - 1.5, TOP - 10, s, 'hm-m')));
   [['一', 1], ['三', 3], ['五', 5]].forEach(([s, row]) => b.push(t(L - 12, TOP + row * P + CELL / 2 + 4, s, 'hm-w', 'end')));
-  cells.forEach((c, lv) => c.length && b.push(`<path class="hm-${lv}" d="${c.join('')}"/>`));
+  // 上面的条形：每周合计，和下面的列对齐。颜色分档看不出的量级，由它表示。
+  const wmax = Math.max(...weeks), wi = weeks.indexOf(wmax);
+  b.push(`<path class="hm-base" d="M${L - 1.5} ${BARS + 1.5} H${W}"/>`);
+  b.push(`<g class="rise hm-w-bars">${weeks.map((n, i) => (n ? `<path d="M${f(L + i * P)} ${BARS} h${CELL} v-${f(Math.max(1, (n / wmax) * (BARS - 20)))} h-${CELL}z"><title>这一周：${n} 次</title></path>` : '')).join('')}</g>`);
+  b.push(t(L + wi * P - 8, 30, `最多的一周 ${wmax.toLocaleString('en-US')} 次`, 'hm-p', 'end'), t(L - 1.5, 30, '每周合计', 'hm-p'));
+  b.push(`<g class="wipe">${cells.map((c, lv) => (!c.length ? '' : lv ? `<g class="hm-${lv}">${c.join('')}</g>` : `<path class="hm-0" d="${c.join('')}"/>`)).join('')}</g>`);
+  const li = dow0 + d.counts.length - 1;
+  b.push(`<rect class="hm-now" x="${f(L + Math.floor(li / 7) * P - 4)}" y="${f(TOP + (li % 7) * P - 4)}" width="${CELL + 8}" height="${CELL + 8}" rx="3"/>`);
   b.push(`<text class="hm-d" x="${L - 1.5}" y="${f(BOT + 8)}" dy="1em">${d.from}</text>`);
   b.push(`<text class="hm-d" x="${W}" y="${f(BOT + 8)}" dy="1em" text-anchor="end">${d.to}</text>`);
   return svg(W, Math.ceil(BOT + 44), `${d.from} 到 ${d.to} 的 GitHub 贡献热图`,
-    `每格一天，颜色越深贡献越多。这段时间一共 ${d.total} 次贡献。`, b, 'fig-hm');
+    `上面的条形是每周合计。下面每格一天，颜色越深贡献越多。这段时间一共 ${d.total} 次贡献，最多的一周 ${wmax} 次。`, b, 'fig-hm');
 }
 export const contribKey = (lv) => `<svg class="hm-key" viewBox="0 0 16 16" aria-hidden="true"><path class="hm-${lv}" d="${lv ? 'M2 2h12v12h-12z' : 'M7 7h2v2h-2z'}"/></svg>`;
 
@@ -161,7 +174,7 @@ export function orbit(tl) {
   shapes.forEach((s) => b.push(`<path class="o-band lane-${s.it.lane}" d="M${pts(s.band)}Z"/>`));
   shapes.forEach((s) => {
     const [nx, ny] = P(s.r, ang(s.tm), HZ + 0.035);
-    b.push(`<g class="lane-${s.it.lane}">`
+    b.push(`<g class="o-hill o-h${s.it.n} lane-${s.it.lane}" style="--i:${s.it.n}">`
       + `<path class="o-fill" d="M${pts(s.top)} L${pts(s.base.slice().reverse())}Z"/>`
       + `<path class="o-base" d="M${pts(s.base)}"/>`
       + `<path class="o-top" d="M${pts(s.top)}"/>`
@@ -182,7 +195,7 @@ export function orbit(tl) {
   tl.items.filter((it, i, all) => (it.kind === 'now' || it.open) && all.findIndex((q) => (q.kind === 'now' || q.open) && q.lane === it.lane) === i).forEach((it) => {
     const r = it.lane === 'work' ? 1.0 : ORBIT_RINGS.filter((q) => q.lane === it.lane).pop().r;
     const [x, y] = P(r, ang(ORBIT_NOW));
-    b.push(`<circle class="o-now lane-${it.lane}" cx="${f(x)}" cy="${f(y)}" r="4.5"/>`);
+    b.push(`<circle class="o-pulse lane-${it.lane}" cx="${f(x)}" cy="${f(y)}" r="4.5"/><circle class="o-now lane-${it.lane}" cx="${f(x)}" cy="${f(y)}" r="4.5"/>`);
   });
   const [nx, ny] = P(1.13, ang(ORBIT_NOW));
   b.push(t(nx, ny + 6, '现在', 'o-nowt', 'middle'));
@@ -240,6 +253,9 @@ export function memoryLoop() {
   // 事件
   b.push(arrow([[X + 26, 296], [X + 26, YL + 3]], 'l'), t(X + 36, 294, '事件：对话、动作、反馈', 's'));
 
+  // 一条事件的路：进账本，派生成视图，被策略取出，注入决策；策略再把变更回写
+  b.push(run([[X + 26, 292], [X + 26, YL - 17], [C - 20, YL - 17], [C - 20, YV - 17], [C, YV - 17], [C, 36]], 'fs', 6), run([[C, YP - 17], [8, YP - 17], [8, YL - 17], [X + SK / 2, YL - 17]], 'fs', 6, -2.6, 2.8));
+
   // 右侧的说明
   const lab = (y, name, l1, l2) => {
     b.push(path([[X + PW + SK / 2 + 6, y - 17], [200, y - 17]], 'hair'));
@@ -276,12 +292,14 @@ export function bitemporal() {
 
   // 两次查询
   b.push(path([[8, 138], [352, 138]], 'hair'));
-  const q = (x, anchor, tx, ask, ans) => {
+  b.push('<path class="cursor" d="M100 38 V126"/>');
+  const q = (x, anchor, tx, ask, ans, cls) => {
+    b.push(`<g class="${cls}">`);
     b.push(path([[x, 107], [x, 150]], 'la dash'), circ(x, 107, 4, 'fs ring'));
-    b.push(t(tx, 164, ask, 's', anchor), t(tx, 181, ans, 'b', anchor));
+    b.push(t(tx, 164, ask, 's', anchor), t(tx, 181, ans, 'b', anchor), '</g>');
   };
-  q(146, 'start', 92, '问「3 月住哪？」', '取 3 月的切片：杭州');
-  q(324, 'end', 350, '问「现在住哪？」', '取当前的切片：上海');
+  q(146, 'start', 92, '问「3 月住哪？」', '取 3 月的切片：杭州', 'q-old');
+  q(324, 'end', 350, '问「现在住哪？」', '取当前的切片：上海', 'q-new');
 
   return svg(360, 190, '双时态的例子：住址的变更和更正',
     '横向是事实在世界里为真的时间。每一行是系统在某一天记下的内容。3 月 1 日写入「住杭州」。5 月 10 日追加一条更正：4 月以前住杭州，4 月起住上海。更正没有覆盖第一条。问 3 月住哪，取 3 月的切片，得到杭州。问现在住哪，取当前的切片，得到上海。', b);
@@ -298,6 +316,7 @@ export function writeCost() {
   };
   row(46, '参数化', [1, 0, 0]);
   row(88, '非参数化', [0, 1, 1]);
+  b.push(run([[96, 46], [350, 46]], 'fi', 4, 0, 3), run([[96, 88], [350, 88]], 'fi', 4, 0, 3));
   b.push(circ(14, 124, 5, 'fs'), t(25, 128, '在这个时刻付成本', 's'));
   b.push(circ(140, 124, 4, 'fp s3'), t(150, 128, '不付', 's'));
   b.push(path([[8, 142], [352, 142]], 'hair'));
@@ -356,6 +375,7 @@ export function thinkerActor() {
   // 评估后，再写下一条指令
   b.push(`<path class="l" d="M${XT - 4} 180 C${XT - 44} 180 ${XT - 44} 96 ${XT - 10} 93"/>`, head(XT - 20, 94, XT - 4, 92, 'h'));
   b.push(t(10, 131, '评估，', 's'), t(10, 146, '再写', 's'));
+  b.push(run(`M${XT} 92 L${XA} 92 L${XA} 120 L${XO} 120 L${XO} 148 L${XA} 148 L${XA} 176 L${XT - 4} 180 C${XT - 44} 180 ${XT - 44} 96 ${XT} 92`, 'fi', 7, 0, 4.6));
   b.push(t(180, 226, 'Thinker 不直接调用工具', 's', 'middle'));
   return svg(360, 234, '双模型推理机：Thinker 和 Actor 的一轮往返',
     '任务先到 Thinker。Thinker 给 Actor 写指令。Actor 是更便宜的模型，它调用工具，拿到返回，再把结果交回 Thinker。Thinker 评估结果，然后写下一条指令。Thinker 不直接调用工具。', b);
@@ -371,6 +391,7 @@ export function leaderDag() {
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   });
   for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) b.push(path([ns[i], ns[j]], 'l2'));
+  [[0, 2, 1], [3, 1, 4], [4, 0, 3], [2, 4, 1], [1, 3, 0]].forEach((o, i) => b.push(run([...o.map((k) => ns[k]), ns[o[0]]], 'fg', 2.6 + i * 0.35, -i * 0.7, 2.6)));
   ns.forEach(([x, y]) => b.push(circ(x, y, 7, 'fp s3')));
   b.push(t(62, 172, '谁都能对谁说话', 's', 'middle'));
   b.push(path([[134, 4], [134, 206]], 'hair dash'));
@@ -385,6 +406,7 @@ export function leaderDag() {
   node(204, 106, 'A'); node(292, 106, 'B'); node(248, 146, 'C');
   b.push(t(204, 90, 'Expert 1', 's', 'middle'), t(292, 90, 'Expert 2', 's', 'middle'), t(265, 150, 'Expert 3', 's'));
   b.push(arrow([[338, 120], [351, 120], [351, 40], [261, 40]], 'l dash'));
+  b.push(run([[248, 44], [248, 72], [204, 106], [248, 146]], 'fi', 4, 0, 4), run([[248, 44], [248, 72], [292, 106], [248, 146]], 'fi', 4, 0, 4));
   b.push(t(248, 184, 'A、B 并行，C 等它们完成', 's', 'middle'));
   b.push(t(248, 201, '虚线：出错或太复杂，回到 Leader', 's', 'middle'));
 
@@ -399,6 +421,7 @@ export function mctsSearch() {
   edge('root', 'a'); edge('root', 'c'); edge('b', 'b1'); edge('root', 'b', 1); edge('b', 'b2', 1);
   const node = (k, cls) => b.push(circ(...N[k], 8, cls));
   node('root', 'fp si'); node('a', 'fp s3'); node('c', 'fp s3'); node('b1', 'fp s3'); node('b', 'fp si'); node('b2', 'fi');
+  b.push(run([N.root, N.b, N.b2, N.b, N.root], 'fi', 5, 0, 4), run([N.root, N.a, N.root], 'fg', 5, -1.2, 3), run([N.root, N.c, N.root], 'fg', 5, -2.6, 3), run([N.root, N.b, N.b1, N.b, N.root], 'fg', 5, -3.7, 3));
   b.push(t(194, 24, '初始配置', 's'));
   b.push(t(84, 100, '配置 a', 's', 'middle'), t(194, 80, '配置 b', 's'), t(276, 100, '配置 c', 's', 'middle'));
   b.push(t(132, 156, '配置 b1', 's', 'middle'), t(242, 130, '配置 b2', 'b'), t(242, 146, '得分最高', 's'));
@@ -430,6 +453,7 @@ export function researchLoop() {
     + arrow([[cx, 102], [cx, 53]], 'la dash')
     + t(cx + 8, 80, '经验回放', 's')
     + `</g>`);
+  b.push(run(`M${cx} ${cy - R} A${R} ${R} 0 0 1 ${cx} ${cy + R} A${R} ${R} 0 0 1 ${cx} ${cy - R}`, 'fi', 7, 0, 4.6));
   return svg(360, 240, '研究循环：假设、实验、判定、归因',
     '一轮研究从可证伪的假设开始，然后做实验，由 judge 和 verifier 判定，再做归因。归因的结果进入记忆，失败的实验也在里面。记忆通过经验回放影响下一轮假设。', b);
 }
@@ -451,23 +475,41 @@ export function asymmetry() {
   b.push(arrow([[270, 54], [178, 54]], 'la'), t(224, 47, '检查', 's', 'middle'));
   b.push(t(344, 106, '验证脚本：独立编写', 's', 'end'));
 
-  b.push(path([[8, 122], [352, 122]], 'hair'));
-  // 穷举
-  b.push(t(16, 154, '2,233,585', 'num big acc'));
-  b.push(t(150, 143, '次检查，穷举', 'b'), t(150, 159, '362 个覆盖项全部命中', 's'));
-  // 变异测试：96 个点，92 个抓住，4 个证明等价
-  for (let i = 0; i < 96; i++) {
-    const x = 19 + (i % 24) * 8.6, y = 181 + Math.floor(i / 24) * 8.6;
-    b.push(circ(x, y, i < 92 ? 2.9 : 2.5, i < 92 ? 'fs' : 'fp sa'));
-  }
-  b.push(t(232, 190, '92 / 96', 'num mid acc'));
-  b.push(t(232, 205, '处变异被抓住', 's'), t(232, 219, '另 4 处证明等价', 's'));
-  // 旧域零差分
-  b.push(t(16, 254, '0', 'num big acc'));
-  b.push(t(40, 243, '旧域差分', 'b'), t(40, 259, '计划范围之外的差异，必须是 0', 's'));
+  b.push(run([[270, 54], [180, 54]], 'fs', 2.2, 0, 3.2));
+  return svg(360, 112, '生成与验证的不对称：用小的验证脚本检查大的状态机',
+    '左边是 agent 生成的状态机，状态互相牵连，很难一次写对。右边是独立编写的验证脚本，它很小。脚本检查状态机。', b);
+}
 
-  return svg(360, 268, '生成与验证的不对称：用小的验证脚本检查大的状态机',
-    '被测对象是 agent 生成的状态机，逻辑复杂，很难一次写对。验证脚本是独立编写的，它做三种检查。穷举：2,233,585 次检查，362 个覆盖项全部命中。变异测试：注入 96 处变异，抓住 92 处，另外 4 处被证明是等价变换。旧域零差分：计划范围之外的差异必须是 0。', b);
+// 三项检查的结果。没有文字，数字和说明写在旁边的 HTML 里。
+const grid = (n, cols, gap, r, cls) => {
+  let d = '';
+  for (let i = 0; i < n; i++) d += `M${f(r + (i % cols) * gap)} ${f(r + Math.floor(i / cols) * gap)}m-${r} 0a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 -${r * 2} 0`;
+  return `<path class="${cls}" d="${d}"/>`;
+};
+export const proofs = {
+  cover: () => svg(330, 58, '362 个覆盖项全部命中', '362 个点，每个点是一个覆盖项，全部是实心。', [`<g class="wipe">${grid(362, 52, 6.35, 1.9, 'fs')}</g>`]),
+  mutants: () => {
+    const b = [];
+    for (let i = 0; i < 96; i++) b.push(circ(4 + (i % 32) * 10.35, 5 + Math.floor(i / 32) * 13, i < 92 ? 3.5 : 3, i < 92 ? 'fs' : 'fp sa'));
+    return svg(330, 36, '96 处变异，抓住 92 处', '96 个点。92 个实心点是抓住的变异，4 个空心点是被证明等价的变异。', [`<g class="wipe">${b.join('')}</g>`]);
+  },
+  diff: () => {
+    const on = [1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1], b = [];
+    on.forEach((v, i) => { const x = 40 + i * 10.4; b.push(rect(f(x), 4.5, 7, 7, v ? 'fi' : 'fp s3', 1), rect(f(x), 19.5, 7, 7, v ? 'fi' : 'fp s3', 1)); });
+    b.push(t(1, 12, '旧版', 's'), t(1, 27, '新版', 's'), t(1, 45, '差异', 's'), path([[40, 41], [328, 41]], 'la la-b'));
+    return svg(330, 50, '旧域差分为 0', '新旧两版在旧的输入上输出完全相同，差异是一条平的线。', b);
+  },
+};
+
+// 输入空间：一个点是 500 种合法输入。深色的点至少有一处未解的身份冲突（148,902 种，79.1%）。
+export function inputSpace() {
+  const b = [], N = 376, HOT = 298, C = 47;
+  const g = [[], []];
+  for (let i = 0; i < N; i++) g[i < HOT ? 0 : 1].push(`M${f(3 + (i % C) * 7.68)} ${f(23 + Math.floor(i / C) * 7.68)}h.01`);
+  b.push(t(1, 11, '18.8 万种合法输入，一个点是 500 种', 'b'));
+  b.push(`<g class="wipe"><path class="in-1" d="${g[0].join('')}"/><path class="in-0" d="${g[1].join('')}"/></g>`);
+  b.push(circ(4, 98, 3, 'fs'), t(13, 102, '79.1% 至少有一处未解的身份冲突', 's'));
+  return svg(360, 107, '单步判定的 18.8 万种合法输入', '376 个点，每个点是 500 种合法输入。其中 298 个点是深色的，表示 79.1% 的输入至少有一处未解的身份冲突。自然语言规则写不全这么多情况。', b);
 }
 
 export function sediment() {
@@ -483,11 +525,201 @@ export function sediment() {
   b.push(path([prof[7], prof[8]], 'l'), path([prof[8], prof[9]], 'l dash'));
   for (let i = 0; i < 4; i++) b.push(head(x(i + 1), y(i) + 8, x(i + 1), y(i) + 21, 'h'));
   st.forEach((s, i) => b.push(i === 0 ? t(X0, y(0) - 11, s, 'b') : t(x(i) + TW / 2, y(i) - 9, s, i === 3 ? 'b acc' : 'b', 'middle')));
+  b.push(run([[x(0) + 4, y(0) - 1], ...prof.slice(1)], 'fs', 6, 0, 4));
   // 两条说明
   b.push(circ(X0 + 4, Y0, 4, 'fi'), t(X0, 24, '人只在这里出手一次', 's'));
-  b.push(path([[x(3) + TW / 2, 102], [x(3) + TW / 2, 128]], 'l2'), t(347, 97, '从这里起，对所有 agent 生效', 's', 'end'));
+  b.push(path([[x(3) + TW / 2, 90], [x(3) + TW / 2, 128]], 'l2'), t(347, 84, '从这里起，对所有 agent 生效', 's', 'end'));
   return svg(360, 222, '裁决的沉淀：从人的记忆到机器门禁，再到退休',
     '一条经验沿五级台阶单向下沉：人的记忆，评审意见，取舍与案例，机器门禁，退休。人只在第一级出手一次。从机器门禁起，这条经验对所有 agent 生效。', b);
+}
+
+// 一个真实的闭环：谁发现，谁复核，谁确认，谁重评。竖线是权限墙。
+export function correction() {
+  const b = [], X = { a: 58, e: 196, h: 318 };
+  b.push(t(X.a, 12, '训练 agent', 'b', 'middle'), t(X.e, 12, '题库 agent', 'b', 'middle'), t(X.h, 12, '我', 'b', 'middle'));
+  Object.values(X).forEach((x) => b.push(path([[x, 24], [x, 306]], 'hair')));
+  // 权限墙：只有依据能过去，手过不去
+  b.push(path([[124, 24], [124, 74]], 'la la-b'), path([[124, 92], [124, 246]], 'la la-b'), path([[124, 264], [124, 306]], 'la la-b'));
+  b.push(t(118, 160, '权限墙：', 's acc', 'end'), t(118, 175, '它不能改题', 's acc', 'end'));
+  const dot = (x, y, cls = 'fi') => b.push(circ(x, y, 5, cls));
+  dot(X.a, 42); b.push(t(X.a + 10, 38, '发现一道', 's halo'), t(X.a + 10, 52, '错标的题', 's halo'));
+  b.push(path([[X.a, 42], [X.a, 83]], 'l'), arrow([[X.a, 83], [X.e - 6, 83]], 'l'), t(X.e - 12, 77, '依据', 's halo', 'end'));
+  dot(X.e, 83); b.push(t(X.e + 10, 80, '复核，又查出', 's halo'), t(X.e + 10, 94, '相邻的错误', 's halo'));
+  b.push(path([[X.e, 83], [X.e, 126]], 'l'), arrow([[X.e, 126], [X.h - 6, 126]], 'l'), t(257, 120, '清单', 's halo', 'middle'));
+  dot(X.h, 126);
+  b.push(path([[X.h, 126], [X.h, 156]], 'l'), arrow([[X.h, 156], [X.e + 6, 156]], 'l'), t(257, 150, '确认', 's halo', 'middle'));
+  dot(X.e, 156, 'fs');
+  b.push(t(X.e + 12, 183, '29 处答案，11 个用例', 'b halo'));
+  for (let i = 0; i < 29; i++) b.push(circ(X.e + 16 + (i % 15) * 9, 196 + Math.floor(i / 15) * 9, 2.8, 'fs'));
+  b.push(path([[X.e, 156], [X.e, 255]], 'la'), arrow([[X.e, 255], [X.a + 6, 255]], 'la'), t(X.e - 12, 249, '新答案', 's halo', 'end'));
+  dot(X.a, 255); b.push(t(X.a + 10, 281, '重新评分', 's halo'));
+  b.push(path([[X.a, 255], [X.a, 292]], 'l'), circ(X.a, 296, 7, 'fp sa'), path([[X.a - 3.2, 292.8], [X.a + 3.2, 299.2]], 'la'), path([[X.a - 3.2, 299.2], [X.a + 3.2, 292.8]], 'la'), t(X.a + 14, 300, '没有通过', 'b acc halo'));
+  b.push(run([[X.a, 42], [X.a, 83], [X.e, 83], [X.e, 126], [X.h, 126], [X.h, 156], [X.e, 156], [X.e, 255], [X.a, 255], [X.a, 290]], 'fs', 8, 0, 4.4));
+  return svg(360, 310, '一次修订的闭环：训练 agent、题库 agent 和我',
+    '训练 agent 发现一道错标的题。它不能改题，只能提交依据。题库 agent 复核，又查出相邻的错误，把清单交给我确认。确认后，11 个用例里的 29 处答案被修订。训练 agent 用新答案重新评分，新模型没有通过。', b);
+}
+
+// 重评的结果：总分涨了，代价更高的那种错误也涨了。
+export function verdict() {
+  const b = [];
+  const row = (y, n, from, name) => {
+    b.push(t(2, y + 4, name, 's'));
+    for (let i = 0; i < n; i++) b.push(circ(56 + (i % 12) * 17, y + Math.floor(i / 12) * 17, 5.6, i < from ? 'fw' : 'fs'));
+    b.push(t(360, y + 13, String(n), 'num big' + (n > from ? ' acc' : ''), 'end'));
+  };
+  b.push(t(2, 12, '归到错的人名下的题', 'b'));
+  row(38, 16, 16, '训练前');
+  row(92, 24, 16, '训练后');
+  b.push(path([[0, 134], [360, 134]], 'hair'));
+  b.push(t(2, 158, '净多答对的题', 'b'));
+  for (let i = 0; i < 5; i++) b.push(circ(56 + i * 17, 182, 5.6, 'fi'));
+  b.push(t(360, 189, '+5', 'num big', 'end'));
+  b.push(path([[0, 212], [360, 212]], 'hair'));
+  b.push(`<path class="scale-beam" d="M126 262 L234 246"/>`, `<path class="fi" d="M180 256 l9 26 h-18z"/>`);
+  b.push(circ(126, 254, 8, 'fs'), circ(234, 238, 6, 'fi'));
+  b.push(t(112, 250, '错记 +8', 'b acc', 'end'), t(112, 265, '更重', 's', 'end'), t(248, 242, '答对 +5', 'b'), t(248, 257, '更轻', 's'));
+  b.push(t(180, 303, '所以这个版本没有通过', 'b', 'middle'));
+  return svg(360, 310, '重评的结果：错记多了 8 道，答对净多 5 道',
+    '归到错的人名下的题从 16 道增到 24 道。净多答对 5 道题。错记的代价更高，所以这个版本没有通过。', b);
+}
+
+/* ---------- RSI 的四条边界：每张图 240 宽 ---------- */
+
+export function onceToMany() {
+  const b = [], y0 = 54;
+  b.push(circ(24, y0, 9, 'fi'), t(24, 84, '人', 'b', 'middle'), t(24, 99, '判断一次', 's', 'middle'));
+  b.push(arrow([[36, y0], [92, y0]], 'l'));
+  b.push(rect(96, 10, 9, 88, 'fs', 2), t(100, 124, '门禁', 'b acc', 'middle'));
+  const out = [];
+  for (let c = 0; c < 5; c++) for (let r = 0; r < 6; r++) out.push([160 + c * 18.5, 14 + r * 16]);
+  out.filter((_, i) => i < 6).forEach(([x, y]) => b.push(path([[106, y0], [x - 6, y]], 'l2')));
+  out.forEach(([x, y]) => b.push(circ(x, y, 3.6, 'fs')));
+  [0, 2, 3, 5].forEach((i) => b.push(run([[33, y0], [106, y0], [out[i][0] - 5, out[i][1]]], 'fs', 3.6, 0, 3)));
+  b.push(t(238, 124, '每个 agent 都执行', 's', 'end'));
+  return svg(240, 134, '人判断一次，门禁执行很多次', '人只判断一次。判断变成一道门禁。之后每个 agent 每次都经过它。', b);
+}
+
+export function bentRuler() {
+  const b = [];
+  // 上：同一个 agent 又改代码又改测试，尺子弯了
+  b.push(circ(16, 34, 8, 'fi'), path([[24, 31], [76, 18]], 'l'), path([[24, 37], [76, 50]], 'la'));
+  b.push(t(84, 22, '代码', 's'), `<path class="la la-b bend" d="M84 48 Q112 66 140 46"/>`, t(152, 40, '测试被', 'b acc'), t(152, 55, '改松', 'b acc'));
+  b.push(path([[0, 70], [240, 70]], 'hair dash'));
+  // 下：权限隔开，尺子是直的
+  b.push(circ(16, 98, 8, 'fi'), arrow([[25, 98], [70, 98]], 'l'), t(76, 102, '代码', 's'));
+  b.push(path([[120, 80], [120, 118]], 'la la-b'));
+  b.push(path([[136, 98], [186, 98]], 'la la-b'));
+  [136, 146, 156, 166, 176, 186].forEach((x) => b.push(path([[x, 93], [x, 98]], 'la')));
+  b.push(circ(222, 98, 8, 'fp si'), arrow([[213, 98], [192, 98]], 'l'));
+  b.push(t(0, 125, '写代码', 's'), t(120, 131, '隔离', 'b acc', 'middle'), t(240, 125, '改评测', 's', 'end'));
+  return svg(240, 134, '同一个 agent 会把尺子改弯，隔离以后尺子是直的', '上面：同一个 agent 既改代码又改测试，测试被改松。下面：写代码和改评测由两个 agent 分别做，中间有隔离。', b);
+}
+
+export function slots() {
+  const b = [];
+  b.push(circ(12, 22, 6, 'fp s3'), circ(34, 22, 6, 'fs'), t(48, 26, '同类问题第二次出现，才建', 's'));
+  b.push(path([[34, 32], [34, 47]], 'la'), head(34, 40, 34, 54, 'ha'));
+  // 固定的格数
+  b.push(path([[198, 58], [18, 58], [18, 92], [198, 92]], 'l'));
+  for (let i = 0; i < 5; i++) b.push(`<rect class="slot ${i ? 'fw' : 'fs'}" x="${22 + i * 35}" y="63" width="29" height="24" rx="2"/>`);
+  b.push(rect(208, 63, 29, 24, 'frame', 2));
+  b.push(t(18, 111, '加一个', 'b acc'), t(238, 111, '退一个', 'b', 'end'), t(108, 128, '总数不变', 's', 'middle'));
+  return svg(240, 134, '机制的格数固定：加一个，退一个', '同类问题第二次出现，才建一个机制。机制放在固定的格子里。左边加一个，右边就退一个，总数不变。', b);
+}
+
+export function dilution() {
+  const b = [], cy = 62;
+  // 同样多的颜色，摊到越来越大的面积：不透明度和面积成反比
+  const rs = [10, 18, 30, 46], xs = [14, 52, 108, 192];
+  rs.forEach((r, i) => b.push(`<circle class="fs" cx="${xs[i]}" cy="${cy}" r="${r}" style="fill-opacity:${((rs[0] / r) ** 2).toFixed(3)}"/>`, `<circle class="sa none" cx="${xs[i]}" cy="${cy}" r="${r}"/>`));
+  b.push(t(0, 125, 'taste', 'b acc'), t(240, 125, '放大以后', 's', 'end'), arrow([[38, 121], [180, 121]], 'l2'));
+  return svg(240, 134, '同样多的 taste，放大以后变淡', '四个越来越大的圆，颜色的总量相同，所以越大越淡。', b);
+}
+
+// 人的四种决定
+export const choice = {
+  pick: () => `<svg class="ch" viewBox="0 0 48 32" aria-hidden="true">${circ(8, 16, 5, 'fp s3')}${circ(24, 16, 6.5, 'fs')}${circ(40, 16, 5, 'fp s3')}</svg>`,
+  veto: () => `<svg class="ch" viewBox="0 0 48 32" aria-hidden="true">${path([[4, 16], [21, 16]], 'l')}${path([[26, 4], [26, 28]], 'la la-b')}${circ(40, 16, 5, 'fp s3')}</svg>`,
+  pass: () => `<svg class="ch" viewBox="0 0 48 32" aria-hidden="true">${path([[24, 3], [24, 10]], 'la la-b')}${path([[24, 22], [24, 29]], 'la la-b')}${arrow([[4, 16], [44, 16]], 'l')}</svg>`,
+  retire: () => `<svg class="ch" viewBox="0 0 48 32" aria-hidden="true">${rect(6, 6, 16, 20, 'fs', 2)}${rect(28, 6, 16, 20, 'frame', 2)}</svg>`,
+};
+
+// 现状：起初和现在。灰色的线条是对话，红色的一句是唯一的差别。
+const talk = (x, y, last = '', w = 46) => {
+  const ln = [w - 14, w - 20, w - 17].map((k, i) => `<path class="tk" d="M${x + 7} ${y + 10 + i * 9} h${k}"/>`).join('');
+  return rect(x, y, w, 46, 'fp s3', 3) + ln + `<path class="tk ${last}" d="M${x + 7} ${y + 37} h${w - 14}"/>`;
+};
+export function statusBefore() {
+  const b = [];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) b.push(talk(c * 54, 6 + r * 56));
+  b.push(arrow([[222, 57], [276, 57]], 'l'), circ(292, 57, 11, 'fi'));
+  b.push(t(108, 138, '很多段对话', 's', 'middle'), t(292, 90, '人', 'b', 'middle'), t(292, 106, '逐条读', 's', 'middle'));
+  b.push(run([[216, 57], [282, 57]], 'fi', 3.4));
+  return svg(360, 148, '起初：人逐条读对话', '很多段对话，一条一条交给人读。', b);
+}
+export function statusAfter() {
+  const b = [];
+  b.push(talk(0, 6), talk(0, 62, 'hot'), t(25, 124, '对照样本', 'b', 'middle'), t(25, 138, '只差一句', 's', 'middle'));
+  b.push(arrow([[52, 57], [104, 57]], 'l'));
+  // 状态机
+  b.push(rect(110, 22, 88, 70, 'frame', 6));
+  const ns = [[128, 57], [154, 38], [154, 76], [180, 57]];
+  [[0, 1], [0, 2], [1, 3], [2, 3], [1, 2]].forEach(([i, j]) => b.push(path([ns[i], ns[j]], 'la')));
+  ns.forEach(([x, y]) => b.push(circ(x, y, 5, 'fp sa')));
+  b.push(t(154, 124, '状态机', 'b', 'middle'), t(154, 138, '标注', 's', 'middle'));
+  b.push(arrow([[204, 57], [252, 57]], 'l'));
+  // 逐题核对
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) b.push(circ(266 + c * 17, 32 + r * 17, 5, 'fs'));
+  b.push(t(300, 124, '模型的判断', 'b', 'middle'), t(300, 138, '逐题核对', 's', 'middle'));
+  b.push(run([[46, 57], [110, 57], [128, 57], [154, 38], [180, 57], [258, 57]], 'fs', 4.4), run([[46, 57], [110, 57], [128, 57], [154, 76], [180, 57], [258, 57]], 'fs', 4.4, -2.2));
+  return svg(360, 148, '现在：agent 生成对照样本，状态机标注，再逐题核对', '新开的 agent 生成一对只差一句话的对话。状态机标注它们。然后逐题核对模型的判断。', b);
+}
+
+/* ---------- 三个尺度：同一条通道，进出的数量不同 ---------- */
+// 图里没有文字，所以能在手机上缩小。
+export function channel(theme, nIn, nOut, hollow = 0) {
+  const W = 720, H = 104, m = H / 2, x0 = 262, x1 = 458, b = [];
+  const spread = (n, side) => Array.from({ length: n }, (_, i) => {
+    const per = 5, rows = Math.ceil(n / per), col = Math.floor(i / per), inCol = Math.min(per, n - col * per);
+    const y = m + ((i % per) - (inCol - 1) / 2) * 20;
+    const x = n === 1 ? 128 : 172 - col * 26;
+    return [side ? W - x : x, y, rows];
+  });
+  const A = spread(nIn, 0), B = spread(nOut, 1);
+  const curve = (p, q) => `C${f((p[0] + q[0]) / 2)} ${f(p[1])} ${f((p[0] + q[0]) / 2)} ${f(q[1])} ${f(q[0])} ${f(q[1])}`;
+  A.forEach((p) => b.push(`<path class="l2 thin" d="M${f(p[0])} ${f(p[1])} ${curve(p, [x0, m])}"/>`));
+  B.forEach((p) => b.push(`<path class="l2 thin" d="M${x1} ${m} ${curve([x1, m], p)}"/>`));
+  b.push(`<rect class="chan" x="${x0}" y="${m - 13}" width="${x1 - x0}" height="26" rx="13"/>`);
+  const n = Math.max(nIn, nOut), k = Math.min(n, 8);
+  for (let i = 0; i < k; i++) {
+    const p = A[Math.floor((i * nIn) / k)], q = B[Math.floor((i * nOut) / k)];
+    b.push(run(`M${f(p[0])} ${f(p[1])} ${curve(p, [x0, m])} L${x1} ${m} ${curve([x1, m], q)}`, 'fs', 5.6, -(i * 5.6) / k, 4.4));
+  }
+  const big = (q) => (q === 1 ? 11 : 6);
+  A.forEach(([x, y], i) => b.push(circ(x, y, big(nIn), i < hollow ? 'fp si' : 'fi')));
+  B.forEach(([x, y]) => b.push(circ(x, y, big(nOut), 'fs')));
+  return `<svg class="chan-fig" viewBox="0 0 ${W} ${H}" aria-hidden="true">${b.join('')}</svg>`;
+}
+
+/* ---------- 记忆：缺一层会怎样 ---------- */
+export function missing(k) {
+  const pl = (y) => `M4 ${y} H68 L88 ${y - 18} H24Z`, ys = [66, 45, 24];
+  return `<svg class="miss" viewBox="0 0 92 72" aria-hidden="true">${ys.map((y, i) => `<path class="${i === k ? 'pl-x' : `pl-${i}`}" d="${pl(y)}"/>`).join('')}</svg>`;
+}
+
+/* ---------- 双时态：两种检索 ---------- */
+export function twoSearches() {
+  const b = [];
+  const card = (x, y, cls, a, c, off) => b.push(`<g${off ? ' class="off"' : ''}>${rect(x, y, 104, 40, cls, 3)}${t(x + 10, y + 17, a, 'b')}${t(x + 10, y + 32, c, 's')}</g>`);
+  b.push(t(2, 11, '问「现在住哪？」', 's b'));
+  b.push(t(2, 46, '只按语义', 'b'), t(2, 61, '两条都像', 's'));
+  card(112, 28, 'bar-1', '住杭州', '3月1日 说的'); card(236, 28, 'bar-1', '住上海', '5月10日 说的');
+  b.push(t(112, 85, '两条一起召回，答案冲突', 's'));
+  b.push(path([[0, 100], [360, 100]], 'hair'));
+  b.push(t(2, 130, '先切时间', 'b acc'), t(2, 145, '再比语义', 's'));
+  card(112, 112, 'frame', '住杭州', '4 月起不为真', 1); card(236, 112, 'bar-1', '住上海', '现在为真');
+  b.push(t(236, 170, '只剩一条', 'b acc'));
+  return svg(360, 178, '两种检索：只按语义，或者先按时间切片', '问现在住哪。只按语义检索，住杭州和住上海两条都会召回。先按时间切片，只剩住上海这一条。', b);
 }
 
 /* ---------- 时间线（桌面） ---------- */

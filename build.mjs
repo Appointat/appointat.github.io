@@ -48,9 +48,9 @@ const heroHtml = () => {
   </div>
   <div class="hero-strip">
     <div class="legend">
-      <p class="k">${esc(h.legendTitle)}</p>
+      <p class="k">${esc(h.legendTitle)}<span class="hint">${esc(h.legendHint)}</span></p>
       <ol>
-        ${items.map((i) => `<li class="t-${i.lane}"><span class="n">${String(i.n).padStart(2, '0')}</span><span>${esc(i.long ?? i.label)}</span><span class="when">${esc(i.when)}</span></li>`).join('\n        ')}
+        ${items.map((i) => `<li class="t-${i.lane} lg-${i.n}"><span class="n">${String(i.n).padStart(2, '0')}</span><span>${esc(i.long ?? i.label)}</span><span class="when">${esc(i.when)}</span></li>`).join('\n        ')}
       </ol>
     </div>
     <div class="awards">
@@ -66,13 +66,13 @@ const scalesHtml = () => {
   return `
 <section id="${s.id}">${secHead(s)}
   <div class="scales">
-    <div class="scales-head" aria-hidden="true">
-      <span>尺度</span>${s.cols.map((c) => `<span>${esc(c)}</span>`).join('')}
-    </div>
     ${s.rows.map((r) => `
     <div class="scales-row t-${r.theme}">
       <a class="sc-name" href="${r.href}"><b>${esc(r.name)}</b><i>${esc(r.scale)}</i></a>
-      ${r.cells.map((c, i) => `<span class="sc-cell sc-${i}"><em>${esc(s.cols[i])}</em>${esc(c)}</span>`).join('')}
+      <div class="sc-flow">
+        ${F.channel(r.theme, ...r.n)}
+        <div class="sc-cells">${r.cells.map((c, i) => `<p class="sc-cell sc-${i}"><em>${esc(s.cols[i])}</em>${esc(c)}</p>`).join('')}</div>
+      </div>
     </div>`).join('')}
   </div>
   <p class="note">${esc(s.note)}</p>
@@ -103,42 +103,68 @@ const timelineHtml = () => {
 // 出处：[标题, 链接, 公众号的名字（可省）]
 const srcLine = (src) => (src ? `<p class="src">出处：${src.map(([s, h, acct]) => a(s, h) + (acct ? `，公众号「${esc(acct)}」` : '')).join('；')}</p>` : '');
 
-const claimHtml = (c) => `
-  <article class="claim${c.fig ? ' has-fig' : ''}" id="${c.id}">
-    <div class="claim-text">
+// 一张图：上面一条线，图号，图名
+const figHtml = (id, g, n = 0) => `<figure class="claim-fig f-${g.f}"><p class="fig-k" aria-hidden="true"><b>图 ${id}${n ? `-${n}` : ''}</b><span>${esc(g.k ?? '')}</span></p>${F[g.f]()}${g.more ? F[g.more]() : ''}${g.cap ? `<figcaption>${esc(g.cap)}</figcaption>` : ''}</figure>`;
+
+// 完整的解释收在图的下面，默认折叠。原文一句不删。
+const moreHtml = (body, eg) => `<details class="more"><summary>完整的解释</summary><div>
+      ${[].concat(body).map((p) => `<p>${esc(p)}</p>`).join('\n      ')}
+      ${eg ? `<p class="eg"><b>例子</b>${esc(eg)}</p>` : ''}
+    </div></details>`;
+
+const claimHtml = (c, l) => `
+  <article class="claim l-${l}" id="${c.id}">
+    <div class="claim-head">
       <p class="claim-id">${c.id}</p>
       <h3>${esc(c.h)}</h3>
-      ${c.body.map((p) => `<p>${esc(p)}</p>`).join('\n      ')}
-      ${c.eg ? `<p class="eg"><b>例子</b>${esc(c.eg)}</p>` : ''}
+    </div>
+    <div class="claim-text">
+      <p class="claim-line">${esc(c.line)}</p>
+      ${c.missing ? `<ul class="missing">${c.missing.map(([k, v], i) => `<li>${F.missing(i)}<b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>` : ''}
+      ${moreHtml(c.body, c.eg)}
       ${srcLine(c.src)}
     </div>
-    ${c.fig ? `<figure class="claim-fig"><p class="fig-k" aria-hidden="true"><b>图 ${c.id}</b><span>${esc(c.figK ?? '')}</span></p>${F[c.fig]()}${c.cap ? `<figcaption>${esc(c.cap)}</figcaption>` : ''}</figure>` : ''}
+    <div class="claim-figs n-${c.figs.length + (c.proofs ? 1 : 0)}">
+      ${c.figs.map((g, i) => figHtml(c.id, g, c.figs.length + (c.proofs ? 1 : 0) > 1 ? i + 1 : 0)).join('\n      ')}
+      ${c.proofs ? `<figure class="claim-fig proofs"><p class="fig-k" aria-hidden="true"><b>图 ${c.id}-2</b><span>${esc(c.proofs.k)}</span></p><ul>${c.proofs.items.map((q) => `<li><p class="pf-n">${esc(q.n)}</p><div>${F.proofs[q.f]()}<p><b>${esc(q.h)}</b>${esc(q.s)}</p></div></li>`).join('')}</ul></figure>` : ''}
+    </div>
   </article>`;
+
+const rowsHtml = (rows, claims) => rows.map((r) => `
+  <div class="row row-${r.l}">${r.k ? `<p class="row-k">${esc(r.k)}</p>` : ''}${r.ids.map((id) => claimHtml(claims.find((c) => c.id === id), r.l)).join('')}
+  </div>`).join('');
 
 const themeHtml = (th) => `
 <section id="${th.id}" class="theme t-${th.theme}">${secHead(th)}
-  ${th.claims.map(claimHtml).join('')}
+  ${rowsHtml(th.rows, th.claims)}
 </section>`;
 
 const rsiHtml = () => {
   const r = C.rsi;
   return `
 <section id="${r.id}" class="theme t-${r.theme}">${secHead(r)}
-  ${r.claims.map(claimHtml).join('')}
+  ${rowsHtml([{ l: 'top', ids: ['R1'] }, { l: 'top', ids: ['R2'] }], r.claims)}
   <div class="small-claims">
     ${r.small.map((c) => `
     <article id="${c.id}">
       <p class="claim-id">${c.id}</p>
       <h3>${esc(c.h)}</h3>
-      <p>${esc(c.body)}</p>
-      ${c.eg ? `<p class="eg"><b>例子</b>${esc(c.eg)}</p>` : ''}
+      <div class="claim-fig">${F[c.f]()}</div>
+      <p class="claim-line">${esc(c.line)}</p>
+      ${moreHtml(c.body, c.eg)}
     </article>`).join('')}
   </div>
   <div class="decisions">
     <p>${esc(r.decisions.lead)}</p>
-    <ul>${r.decisions.items.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+    <ul>${r.decisions.items.map(([d, g]) => `<li>${F.choice[g]()}<span>${esc(d)}</span></li>`).join('')}</ul>
   </div>
-  <p class="status"><b>${esc(r.status.k)}</b>${esc(r.status.v)} ${r.status.links.map(([s, h]) => a(s, h)).join('<span aria-hidden="true"> · </span>')}</p>
+  <div class="status">
+    <div class="status-head"><p class="claim-id">${esc(r.status.k)}</p><p class="status-line">${esc(r.status.line)}</p></div>
+    <div class="status-figs">${r.status.figs.map((g) => `<figure class="claim-fig"><p class="fig-k"><b>${esc(g.k)}</b></p>${F[g.f]()}</figure>`).join('')}</div>
+    <p class="status-base"><b>${esc(r.status.base[0])}</b><span>${esc(r.status.base[1])}</span></p>
+    ${moreHtml(r.status.v)}
+    <p class="src">出处：${r.status.links.map(([s, h]) => a(s, h)).join('；')}</p>
+  </div>
 </section>`;
 };
 
@@ -219,6 +245,9 @@ const backgroundHtml = () => {
 const navItems = [C.scales, C.timeline, ...C.themes, C.rsi, C.projects, C.writing, C.background];
 const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#111318"/><circle cx="12" cy="16" r="5" fill="#3d7bff"/><circle cx="21" cy="16" r="5" fill="#ff5a3a"/></svg>')}`;
 
+// 指向清单里的一条，盘上只亮对应的隆起；指向隆起，清单里只亮对应的一条。不用 JavaScript。
+const hoverCss = `@media (hover: hover) {\n${F.orbitItems(C.timeline).map((i) => `.hero:has(.lg-${i.n}:hover) .o-hill:not(.o-h${i.n}), .hero:has(.o-h${i.n}:hover) .legend li:not(.lg-${i.n}) { opacity: .16; }`).join('\n')}\n.hero:has(.legend li:hover) .o-band { opacity: .3; }\n}`;
+
 const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -241,6 +270,7 @@ const html = `<!doctype html>
 <link rel="icon" href="${favicon}">
 <style>
 ${css}
+${hoverCss}
 </style>
 </head>
 <body>
@@ -249,6 +279,7 @@ ${css}
   <div class="wrap">
     <a class="brand" href="#top">${esc(C.site.name)}</a>
     <nav aria-label="本页目录">${navItems.map((s) => `<a href="#${s.id}">${esc(s.nav)}</a>`).join('')}</nav>
+    <label class="motion"><input type="checkbox" id="still"><span>暂停动画</span></label>
     <a class="gh" href="${C.L.github}" target="_blank" rel="noopener">GitHub</a>
   </div>
 </header>

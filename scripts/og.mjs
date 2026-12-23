@@ -19,7 +19,7 @@ const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>${c
 </style><p class="eyebrow">${F.esc(C.hero.eyebrow)}</p><h1>${h1}</h1><div class="disc">${F.orbit(C.timeline)}</div></html>`;
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.HEADLESS_SHELL || undefined });
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light' });
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'light', reducedMotion: 'reduce' });
 await page.setContent(html);
 await page.screenshot({ path: join(root, 'og.png') });
 await browser.close();

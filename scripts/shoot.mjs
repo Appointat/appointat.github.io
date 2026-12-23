@@ -6,7 +6,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.HEADLESS_SHELL || undefined }); // Playwright 的 headless 模式用 chromium-headless-shell
 console.log('browser', browser.version());
 for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844], ['tablet', 820, 1100]]) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: name === 'mobile' ? 2 : 1, colorScheme: scheme });
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: name === 'mobile' ? 2 : 1, colorScheme: scheme, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   const errs = [];
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
