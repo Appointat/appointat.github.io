@@ -1,10 +1,11 @@
-// 零依赖的构建脚本：src/content.mjs + src/figures.mjs + src/styles.css → index.html
+// 零依赖的构建脚本：src/content.mjs + src/figures.mjs + src/scenes.mjs + src/grain/*.js + src/styles.css → index.html
 // 用法：node build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as C from './src/content.mjs';
 import * as F from './src/figures.mjs';
+import { scenes as G, grainJs } from './src/scenes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(root, 'src/styles.css'), 'utf8');
@@ -29,7 +30,7 @@ const secHead = (s) => `
 
 const heroHtml = () => {
   const h = C.hero;
-  const items = F.orbitItems(C.timeline);
+  const items = F.orbitItems(C.timeline), disc = F.orbit(C.timeline);
   return `
 <section class="hero" id="top">
   <div class="hero-grid">
@@ -39,7 +40,7 @@ const heroHtml = () => {
       <div class="lede">${h.lede.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     </div>
     <figure class="hero-fig">
-      ${F.orbit(C.timeline)}
+      <div class="disc">${G.orbit(disc)}${disc.svg}</div>
       <figcaption>
         <p class="k">读法</p>
         <dl>${h.reading.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -70,7 +71,7 @@ const scalesHtml = () => {
     <div class="scales-row t-${r.theme}">
       <a class="sc-name" href="${r.href}"><b>${esc(r.name)}</b><i>${esc(r.scale)}</i></a>
       <div class="sc-flow">
-        ${F.channel(r.theme, ...r.n)}
+        ${G.flow(r.theme)}
         <div class="sc-cells">${r.cells.map((c, i) => `<p class="sc-cell sc-${i}"><em>${esc(s.cols[i])}</em>${esc(c)}</p>`).join('')}</div>
       </div>
     </div>`).join('')}
@@ -104,7 +105,7 @@ const timelineHtml = () => {
 const srcLine = (src) => (src ? `<p class="src">出处：${src.map(([s, h, acct]) => a(s, h) + (acct ? `，公众号「${esc(acct)}」` : '')).join('；')}</p>` : '');
 
 // 一张图：上面一条线，图号，图名
-const figHtml = (id, g, n = 0) => `<figure class="claim-fig f-${g.f}"><p class="fig-k" aria-hidden="true"><b>图 ${id}${n ? `-${n}` : ''}</b><span>${esc(g.k ?? '')}</span></p>${F[g.f]()}${g.more ? F[g.more]() : ''}${g.cap ? `<figcaption>${esc(g.cap)}</figcaption>` : ''}</figure>`;
+const figHtml = (id, g, n = 0) => `<figure class="claim-fig f-${g.f}"><p class="fig-k" aria-hidden="true"><b>图 ${id}${n ? `-${n}` : ''}</b><span>${esc(g.k ?? '')}</span></p>${(G[g.f] ?? F[g.f])()}${g.ro ? `<p class="ro">${esc(g.ro)}</p>` : ''}${g.steps ? `<ol class="steps">${g.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}${g.cap ? `<figcaption>${esc(g.cap)}</figcaption>` : ''}</figure>`;
 
 // 完整的解释收在图的下面，默认折叠。原文一句不删。
 const moreHtml = (body, eg) => `<details class="more"><summary>完整的解释</summary><div>
@@ -120,7 +121,7 @@ const claimHtml = (c, l) => `
     </div>
     <div class="claim-text">
       <p class="claim-line">${esc(c.line)}</p>
-      ${c.missing ? `<ul class="missing">${c.missing.map(([k, v], i) => `<li>${F.missing(i)}<b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>` : ''}
+      ${c.missing ? `<ul class="missing">${c.missing.map(([k, v], i) => `<li>${G.missing(i)}<b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>` : ''}
       ${moreHtml(c.body, c.eg)}
       ${srcLine(c.src)}
     </div>
@@ -149,18 +150,18 @@ const rsiHtml = () => {
     <article id="${c.id}">
       <p class="claim-id">${c.id}</p>
       <h3>${esc(c.h)}</h3>
-      <div class="claim-fig">${F[c.f]()}</div>
+      <div class="claim-fig">${G[c.f]()}</div>
       <p class="claim-line">${esc(c.line)}</p>
       ${moreHtml(c.body, c.eg)}
     </article>`).join('')}
   </div>
   <div class="decisions">
     <p>${esc(r.decisions.lead)}</p>
-    <ul>${r.decisions.items.map(([d, g]) => `<li>${F.choice[g]()}<span>${esc(d)}</span></li>`).join('')}</ul>
+    <ul>${r.decisions.items.map(([d, g]) => `<li>${G.choice(g)}<span>${esc(d)}</span></li>`).join('')}</ul>
   </div>
   <div class="status">
     <div class="status-head"><p class="claim-id">${esc(r.status.k)}</p><p class="status-line">${esc(r.status.line)}</p></div>
-    <div class="status-figs">${r.status.figs.map((g) => `<figure class="claim-fig"><p class="fig-k"><b>${esc(g.k)}</b></p>${F[g.f]()}</figure>`).join('')}</div>
+    <div class="status-figs">${r.status.figs.map((g) => `<figure class="claim-fig"><p class="fig-k"><b>${esc(g.k)}</b></p>${G[g.f]()}</figure>`).join('')}</div>
     <p class="status-base"><b>${esc(r.status.base[0])}</b><span>${esc(r.status.base[1])}</span></p>
     ${moreHtml(r.status.v)}
     <p class="src">出处：${r.status.links.map(([s, h]) => a(s, h)).join('；')}</p>
@@ -272,6 +273,7 @@ const html = `<!doctype html>
 ${css}
 ${hoverCss}
 </style>
+<noscript><style>.grain, .ro { display: none; } .o-fill { fill: var(--accent); fill-opacity: .16; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -299,6 +301,9 @@ ${backgroundHtml()}
     <p>本页的内容全部来自公开的 GitHub profile、公开文章和公开仓库。更新于 ${C.site.updated}。</p>
   </div>
 </footer>
+<script>
+${grainJs}
+</script>
 </body>
 </html>
 `;

@@ -127,9 +127,6 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .sc-name b::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
 .sc-name i { font: 12px/1.5 var(--mono); color: var(--ink-3); padding-left: 21px; }
 .sc-name:hover b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
-.chan-fig { display: block; width: 100%; height: auto; overflow: visible; }
-.chan { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 1.6; }
-.thin { stroke-opacity: .5; }
 .sc-cells { display: grid; grid-template-columns: 262fr 196fr 262fr; column-gap: var(--s5); margin-top: var(--s4); }
 .sc-cell { font-size: 15.5px; line-height: 1.55; color: var(--ink-2); text-align: center; text-wrap: balance; }
 .sc-cell em { display: block; font: 11.5px/1.7 var(--mono); letter-spacing: .04em; color: var(--ink-3); }
@@ -169,7 +166,8 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .l-top { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); row-gap: var(--s10); }
 .l-top .claim-figs { grid-column: 1 / -1; }
 .l-top .n-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.l-top .n-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.l-top .n-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); row-gap: var(--s12); }
+.l-top .n-3 > :first-child { grid-column: 1 / -1; }
 .row-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); grid-template-rows: repeat(3, auto); }
 .row-pair .row-k { grid-column: 1 / -1; }
 .l-pair { grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--s5); }
@@ -181,8 +179,6 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .missing li { display: grid; font-size: 14px; line-height: 1.6; }
 .missing b { margin-top: var(--s2); }
 .missing span { color: var(--ink-2); }
-.miss { width: 100%; max-width: 104px; height: auto; }
-.pl-x { fill: none; stroke: var(--ink-3); stroke-width: 1.1; stroke-dasharray: 3 3; }
 
 .more summary { cursor: pointer; font-size: 14px; line-height: 1.6; color: var(--ink-2); list-style: none; display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) 0; }
 .more summary::-webkit-details-marker { display: none; }
@@ -208,6 +204,36 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .fig-k b { color: var(--accent); font-weight: 600; }
 .claim-fig figcaption { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--line); }
 
+/* 颗粒图。画布铺满，文字是真正的 HTML，盖在上面。 */
+.grain { position: relative; aspect-ratio: var(--ar); touch-action: pan-y; }
+.grain canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lb { position: absolute; font-size: 13px; line-height: 1.45; white-space: nowrap; pointer-events: none; color: var(--ink); transform: translate(-50%, -50%); }
+.lb-l { transform: translate(0, -50%); }
+.lb-r { transform: translate(-100%, -50%); text-align: right; }
+.lb.b { font-weight: 600; }
+.lb.s { color: var(--ink-2); }
+.lb.m { font-size: 12px; color: var(--ink-2); }
+.lb.acc { color: var(--accent); }
+.lb.red { color: var(--red); }
+.lb.big { font-weight: 650; font-size: 19px; background: var(--bg); padding: 1px 9px; }
+.lb.up { transform: translate(0, -28px); }
+.lb.down { transform: translate(-50%, 10px); }
+.lb.on { background: var(--bg); padding: 1px 6px; }
+.g-strata { margin: var(--s12) 0 var(--s10); }
+.fig-k + .g-strata { margin-top: 52px; }
+.g-miss { max-width: 128px; }
+.g-choice { width: 78px; flex: none; }
+.g-carpet { cursor: crosshair; }
+.disc { position: relative; }
+.g-orbit { position: absolute; inset: 0; aspect-ratio: auto; }
+.disc .fig { position: relative; }
+.ro { font: 13.5px/1.6 var(--mono); color: var(--ink); margin-top: var(--s4); min-height: 1.6em; }
+.steps { counter-reset: st; display: grid; gap: 6px; margin-top: var(--s5); font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.steps li { counter-increment: st; display: grid; grid-template-columns: 24px minmax(0, 1fr); transition: color .3s; }
+.steps li::before { content: counter(st); font: 600 12px/23px var(--mono); color: var(--ink-3); }
+.steps li.on { color: var(--ink); font-weight: 600; }
+.steps li.on::before { color: var(--accent); }
+
 /* 说明图里的图形 */
 .fig text { font-size: 11.5px; fill: var(--ink); }
 .fig .b { font-weight: 600; }
@@ -221,64 +247,34 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .fig text.inv { fill: var(--bg); }
 .fig .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .l { stroke: var(--ink); stroke-width: 1.25; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.l-heavy { stroke-width: 3.2; stroke-linecap: butt; }
-.l-hot { stroke-width: 2.4; }
 .l2 { stroke: var(--ink-3); stroke-width: 1; fill: none; stroke-linecap: round; }
 .la { stroke: var(--accent); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .la-b { stroke-width: 3.2; }
 .hair { stroke: var(--line-2); stroke-width: 1; fill: none; }
-.dash { stroke-dasharray: 3.5 3; }
-.h { fill: var(--ink); }
-.h2 { fill: var(--ink-3); }
-.ha { fill: var(--accent); }
-.fa { fill: var(--accent); fill-opacity: .12; }
 .fs { fill: var(--accent); }
 .fp { fill: var(--bg); }
-.fi { fill: var(--ink); }
 .sa { stroke: var(--accent); stroke-width: 1.4; }
-.si { stroke: var(--ink); stroke-width: 1.25; }
 .s3 { stroke: var(--ink-3); stroke-width: 1; }
-.ring { stroke: var(--bg); stroke-width: 2; }
-.frame { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 4 3; }
-.chip { fill: none; stroke: var(--ink); stroke-width: 1; }
-.code { stroke: var(--bg); stroke-width: 2; stroke-linecap: round; opacity: .9; }
-.pl-0 { fill: var(--ink); fill-opacity: .05; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; }
-.pl-1 { fill: var(--accent); fill-opacity: .1; stroke: var(--accent); stroke-width: 1.3; stroke-linejoin: round; }
-.pl-2 { fill: var(--accent); fill-opacity: .24; stroke: var(--accent); stroke-width: 1.3; stroke-linejoin: round; }
-.bar-0 { fill: var(--ink); fill-opacity: .05; stroke: var(--ink-3); stroke-width: 1; }
-.bar-1 { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 1.4; }
-.pg { fill: var(--bg); stroke: var(--accent); stroke-width: 1.3; }
-.pg-back { fill: var(--accent); fill-opacity: .1; stroke: none; }
+.fi { fill: var(--ink); }
 
-.fg { fill: var(--ink-3); }
-.fig + .fig { margin-top: var(--s8); }
 .in-1, .in-0 { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; fill: none; }
 .in-0 { stroke-opacity: .28; }
 .fw { fill: var(--accent); fill-opacity: .32; }
 .none { fill: none; }
-.off { opacity: .5; }
-.tk { stroke: var(--line-2); stroke-width: 2.4; stroke-linecap: round; fill: none; }
-.tk.hot { stroke: var(--accent); }
-.scale-beam { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.cursor { stroke: var(--accent); stroke-width: 1.6; opacity: 0; }
-.run { display: none; }
 
 /* 轨迹盘 */
 .fig-orbit text { font-family: var(--mono); }
-.o-floor { fill: var(--surface); stroke: var(--line-2); stroke-width: 1; }
+.o-floor { fill: none; stroke: var(--line-2); stroke-width: 1; }
 .o-rim { fill: none; stroke: var(--line-2); stroke-width: 1; }
 .o-ring { fill: none; stroke: var(--line); stroke-width: 1; }
 .o-spoke { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
-.o-core { fill: var(--bg); stroke: var(--line-2); stroke-width: 1; }
+.o-core { fill: none; stroke: var(--line-2); stroke-width: 1; }
 .o-work { stroke: var(--ink); stroke-width: 2.6; fill: none; stroke-linecap: butt; }
 .o-award { fill: var(--bg); stroke: var(--ink); stroke-width: 1.3; }
-.o-band { fill: var(--accent); fill-opacity: .1; }
-.o-fill { fill: var(--accent); fill-opacity: .2; }
-.o-base { stroke: var(--accent); stroke-width: 1; stroke-opacity: .45; fill: none; }
-.o-top { stroke: var(--accent); stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.lane-agt .o-top, .lane-graph .o-top { stroke-width: 1.5; }
-.lane-agt .o-fill, .lane-graph .o-fill { fill-opacity: .09; }
-.lane-agt.o-band, .lane-graph.o-band { fill-opacity: .05; }
+.o-band, .o-base { display: none; }
+.o-fill { fill: transparent; }
+.o-top { stroke: var(--accent); stroke-width: 1.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.lane-agt .o-top, .lane-graph .o-top { stroke-width: 1.2; }
 .fig-orbit .o-n { font-size: 10.5px; font-weight: 600; fill: var(--accent); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .fig-orbit .o-yr { font-size: 11px; fill: var(--ink-2); letter-spacing: .04em; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
 .o-pulse { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0; }
@@ -436,6 +432,11 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   :root { --pad: 20px; }
   .top .wrap { column-gap: var(--s3); }
   body { font-size: 16px; }
+  .grain { aspect-ratio: var(--arm); }
+  .g-orbit { aspect-ratio: auto; }
+  .lb { font-size: 12.5px; }
+  .lb.big { font-size: 16px; padding: 0 6px; }
+  .lb.gate { left: auto !important; right: 0; }
   .hero { padding: var(--s10) 0 var(--s10); }
   h1 { margin: var(--s4) 0 var(--s6); }
   .lede { font-size: 17px; }
@@ -473,7 +474,6 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .sc-name i { padding-left: 0; }
   .sc-cells { column-gap: var(--s3); grid-template-columns: 1fr 1.15fr 1fr; margin-top: var(--s3); }
   .sc-cell { font-size: 13.5px; }
-  .chan-fig .l2 { stroke-width: 1.6; }
 
   .tlm-group { grid-template-columns: 52px minmax(0, 1fr); }
   .tlm-group li { grid-template-columns: minmax(0, 1fr); }
@@ -499,11 +499,6 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
    系统要求减少动态效果，或者读者按了「暂停动画」，就停下。 */
 @media (prefers-reduced-motion: no-preference) {
   .motion { display: inline-block; }
-  .run { display: block; offset-rotate: 0deg; animation: run var(--d) linear var(--w) infinite; }
-  .cursor { animation: cursor 6s linear infinite alternate; }
-  .q-old { animation: q-old 6s linear infinite alternate; }
-  .q-new { animation: q-new 6s linear infinite alternate; }
-  .bend { transform-box: fill-box; transform-origin: 50% 0; animation: bend 2.6s ease-in-out infinite alternate; }
   .o-pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.6s ease-out infinite; }
   .o-hill { animation: hill .7s ease-out calc(var(--i) * 90ms) backwards; }
   .hm-now { animation: blink 2.4s ease-in-out infinite alternate; }
@@ -514,14 +509,9 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 20% cover 38%; }
     .yrs i { transform-origin: 0 50%; animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
   }
-  :root:has(#still:checked) :is(.run, .cursor, .q-old, .q-new, .bend, .o-pulse, .hm-now) { animation-play-state: paused; }
+  :root:has(#still:checked) :is(.o-pulse, .hm-now) { animation-play-state: paused; }
   :root:has(#still:checked) :is(.wipe, .rise, .yrs i, .o-hill) { animation: none; }
 }
-@keyframes run { 0% { offset-distance: 0%; opacity: 0; } 5%, 93% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes cursor { from { transform: none; opacity: 1; } to { transform: translateX(240px); opacity: 1; } }
-@keyframes q-old { 0%, 24% { opacity: 1; } 27%, 100% { opacity: .25; } }
-@keyframes q-new { 0%, 24% { opacity: .25; } 27%, 100% { opacity: 1; } }
-@keyframes bend { from { transform: scaleY(.15); } to { transform: none; } }
 @keyframes pulse { from { transform: none; opacity: .9; } to { transform: scale(3); opacity: 0; } }
 @keyframes hill { from { opacity: 0; transform: translateY(14px); } }
 @keyframes blink { from { opacity: 1; } to { opacity: .25; } }
@@ -530,7 +520,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 @keyframes grow { from { transform: scaleX(0); } }
 
 @media print {
-  .top, .skip, .run { display: none; }
+  .top, .skip { display: none; }
   *, *::before, *::after { animation: none !important; }
   body { font-size: 11pt; }
   section:not(.hero) { padding: 24pt 0 12pt; }

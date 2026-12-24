@@ -12,7 +12,7 @@ open index.html
 
 ## 改内容
 
-1. 改 `src/content.mjs`（文字和数据）、`src/figures.mjs`（SVG 图）或 `src/styles.css`（样式）。
+1. 改 `src/content.mjs`（文字和数据）、`src/figures.mjs`（SVG 图）、`src/scenes.mjs`（颗粒图的外壳和标签）、`src/grain/*.js`（颗粒图的画法）或 `src/styles.css`（样式）。
 2. 运行 `node build.mjs`。它重新生成 `index.html`。
 
 `index.html` 是生成物，不要手改。
@@ -28,7 +28,7 @@ node build.mjs
 
 ## 截图和检查
 
-`scripts/shoot.mjs` 用 Playwright 的 headless shell 在 1440、820、390 px 三个宽度截图，并检查三件事：页面有没有横向溢出，SVG 里的文字有没有出界，SVG 里的文字有没有互相重叠。
+`scripts/shoot.mjs` 用 Playwright 的 headless shell 在 1440、820、390 px 三个宽度截图，并检查四件事：页面有没有横向溢出，图里的文字有没有出界，图里的文字有没有互相重叠，颗粒图的画布有没有画出来。
 
 ```bash
 cd scripts && npm i --no-save playwright

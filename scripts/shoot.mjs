@@ -12,6 +12,10 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.goto('file://' + file);
+  // 画布滚动到才画：先走一遍全页
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
+  for (let y = 0, H = await page.evaluate(() => document.documentElement.scrollHeight); y < H; y += height * 0.8) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(90); }
+  await page.evaluate(() => scrollTo(0, 0));
   const report = await page.evaluate(() => {
     const r = { scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth, wide: [], svg: [] };
     for (const el of document.querySelectorAll('body *')) {
@@ -41,6 +45,15 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
         if (inside && q.width < vb.width * 0.9 && !svg.classList.contains('fig-tl') && (b.x < q.x + 2 || b.x + b.width > q.x + q.width - 2)) r.svg.push(`${name}: 文字越框「${s}」 ${b.x.toFixed(0)}..${(b.x + b.width).toFixed(0)} 框 ${q.x.toFixed(0)}..${(q.x + q.width).toFixed(0)}`);
       }
       r.svg.push(`${name}: 缩放 ${scale.toFixed(2)}，最小字号约 ${(11.5 * scale).toFixed(1)}px`);
+    }
+    // 颗粒图上的文字：不越出页面，不互相重叠
+    for (const el of document.querySelectorAll('.grain')) {
+      const bs = [...el.querySelectorAll('.lb')].map((q) => ({ s: q.textContent, b: q.getBoundingClientRect() })), name = '颗粒图 ' + el.dataset.g;
+      const host = (el.closest('.claim-fig, figure') ?? el).getBoundingClientRect();
+      for (const { s, b } of bs) if (b.left < host.left - 1 || b.right > host.right + 1) r.svg.push(`${name}: 出界「${s}」 ${b.left.toFixed(0)}..${b.right.toFixed(0)} / ${host.left.toFixed(0)}..${host.right.toFixed(0)}`);
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i].b, c = bs[j].b, ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ox > 1 && oy > 3) r.svg.push(`${name}: 重叠「${bs[i].s}」×「${bs[j].s}」 (${ox.toFixed(0)}×${oy.toFixed(0)})`); }
+      const cv = el.querySelector('canvas'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 97) n += d[i] ? 1 : 0;
+      if (!n) r.svg.push(`${name}: 画布是空的`);
     }
     return r;
   });
