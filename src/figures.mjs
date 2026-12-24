@@ -85,7 +85,7 @@ export function contribMap(d) {
 }
 export const contribKey = (lv) => `<svg class="hm-key" viewBox="0 0 16 16" aria-hidden="true"><path class="hm-${lv}" d="${lv ? 'M2 2h12v12h-12z' : 'M7 7h2v2h-2z'}"/></svg>`;
 
-/* ---------- 首屏：轨迹盘 ---------- */
+/* ---------- 轨迹盘 ---------- */
 // 一圈是一条主题线，顺时针是时间。隆起表示那段时间有公开的工作。
 // 高度只表示「有」或「没有」，所有隆起一样高。
 
@@ -102,7 +102,7 @@ const ORBIT_T0 = 2022, ORBIT_T1 = 2027.15, ORBIT_NOW = 2026.96;
 // 条形默认画满 from 到 to 的整年。t0 / t1 给出更细的起止（小数年）。open 表示一直到现在。
 const itemSpan = (it) => (it.kind === 'bar' ? [it.t0 ?? it.from, it.t1 ?? it.to + 1] : [it.at[0] + (it.at[1] - 0.5) / 12, null]);
 
-// 图上编号的条目：四条主题线上的工作，按开始时间排序。首屏的图例用同一份数据。
+// 图上编号的条目：四条主题线上的工作，按开始时间排序。时间线用同一组编号。
 export function orbitItems(tl) {
   return tl.items
     .filter((it) => ['mem', 'agt', 'graph', 'rsi'].includes(it.lane) && it.kind !== 'now')
@@ -259,7 +259,7 @@ export function timelineSvg(tl) {
   const X0 = 96, YW = 156, Y0 = tl.years[0], NY = tl.years.length;
   const XE = X0 + NY * YW, NOW0 = XE + 12, W = 1080;
   const ROW = 30, PAD = 10, TOP = 34;
-  const b = [];
+  const b = [], numbered = orbitItems(tl), T = t;
   const laneY = {};
   let y = TOP;
   tl.lanes.forEach((l) => { laneY[l.id] = y; y += l.rows * ROW + PAD * 2; });
@@ -286,6 +286,9 @@ export function timelineSvg(tl) {
     const ly = laneY[it.lane] + PAD;
     const cy = ly + it.row * ROW + ROW / 2;
     const g = [];
+    // 和轨迹盘上相同的编号
+    const no = numbered.find((q) => q.label === it.label && q.lane === it.lane)?.n;
+    const t = (x, y, s, cls, an) => (no ? T(x, y, s, cls, an).replace('>', `><tspan class="tl-n">${String(no).padStart(2, '0')}</tspan> `) : T(x, y, s, cls, an));
     if (it.kind === 'bar') {
       const [t0, t1] = itemSpan(it);
       const x1 = f(xOf(t0) + 2), x2 = it.open ? W : f(xOf(t1) - 2); // 还在做的工作一直画到「现在」一栏的右边
@@ -304,7 +307,7 @@ export function timelineSvg(tl) {
       g.push(`<circle class="tl-dot" cx="${NOW0 + 14}" cy="${cy}" r="4.5"/>`);
       g.push(t(NOW0 + 25, cy + 4.5, it.label, 'tl-t tl-tb'));
     }
-    b.push(`<g class="lane-${it.lane}">${g.join('')}</g>`);
+    b.push(`<g class="tl-i lane-${it.lane}"${no ? ` data-n="${no}"` : ''}>${g.join('')}</g>`);
   });
 
   const ky = BOT + 24;

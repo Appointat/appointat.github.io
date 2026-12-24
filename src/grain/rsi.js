@@ -173,15 +173,15 @@ S.read = (g, { pairs }) => {
   } };
 };
 
-/* ---------- 首屏：轨迹盘的颗粒。坐标由构建脚本按同一份数据算好 ---------- */
+/* ---------- 轨迹盘的颗粒。坐标由构建脚本按同一份数据算好 ---------- */
 S.orbit = (g, { hills, rings }) => {
   const k = g.w / 760, r = rng(8), q = clamp(g.w / 700, 0.5, 1); let hot = 0;
   const lerp = (a, s) => { const m = (a.length - 1) * clamp(s), i = min(a.length - 2, floor(m)), e = m - i; return [mix(a[i][0], a[i + 1][0], e) * k, mix(a[i][1], a[i + 1][1], e) * k]; };
   const col = (l) => (l === 'mem' ? g.blue : l === 'rsi' ? g.red : g.ink);
   const H = hills.map((o) => { const len = o.b.reduce((s, p, i, a) => (i ? s + hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0), 0); return { ...o, dust: range(floor((260 + len * 6.5) * q), () => [r(), r() ** 0.72, r()]), skirt: range(floor(len * 2.2 * q), () => [r(), abs(gauss(r)), r()]) }; });
   const flow = rings.map((a, i) => range(floor((150 + i * 48) * q), () => [r(), gauss(r), r()]));
-  const list = g.root.querySelectorAll('.legend li');
-  list.forEach((li, i) => { li.addEventListener('pointerenter', () => { hot = i + 1; }); li.addEventListener('pointerleave', () => { hot = 0; }); });
+  // 指向时间线里的一条，盘上只亮这一项
+  document.querySelectorAll('#path [data-n]').forEach((li) => { li.addEventListener('pointerenter', () => { hot = +li.dataset.n; g.poke(); }); li.addEventListener('pointerleave', () => { hot = 0; g.poke(); }); });
   return { still: 3, draw(t) {
     rings.forEach((a, i) => flow[i].forEach(([s, e, z]) => { const p = lerp(a, mod(s + t * 0.006 * (1.5 - i * 0.12), 1)); g.pen(g.ink, 0.16 + 0.3 * z); g.d(p[0], p[1] + e * 1.7, 1 + z * 0.5); }));
     H.forEach((o) => {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { esc } from './figures.mjs';
 
 // 颗粒图的脚本：几个文件拼成一段，包在一个函数里，直接写进页面。没有外部请求。
-export const grainJs = `(() => {\n${['core', 'memory', 'agents', 'rsi'].map((n) => readFileSync(new URL(`./grain/${n}.js`, import.meta.url), 'utf8')).join('\n').replace(/^\s*\/[/*] .*$/gm, '').replace(/\n\s*/g, '\n')}\n})();`;
+export const grainJs = `(() => {\n${['core', 'memory', 'agents', 'zoom', 'rsi'].map((n) => readFileSync(new URL(`./grain/${n}.js`, import.meta.url), 'utf8')).join('\n').replace(/^\s*\/[/*] .*$/gm, '').replace(/\n\s*/g, '\n')}\n})();`;
 
 const lb = ([x, y, s, cls = '', al = 'c']) => `<span class="lb lb-${al}${cls ? ` ${cls}` : ''}" style="left:${+x.toFixed(2)}%;top:${+y.toFixed(2)}%">${s.split('\n').map(esc).join('<br>')}</span>`;
 export const grain = (name, { aria = '', o, ar, arm = ar, labels = [], cls = '' }) =>
@@ -38,6 +38,8 @@ const bx = (d) => (bt.l + ((d - bt.d0) / (bt.d1 - bt.d0)) * (1 - bt.l)) * 100, b
 const stops = [0, 0.18, 0.35, 0.54, 0.84];
 
 export const scenes = {
+  zoom: (o) => grain('zoom', { o, ar: 1.24, arm: 1.06, aria: '一片围着圆心的颗粒，是一次回答。镜头往后退，它变成一项任务里的一颗。再往后退，这项任务变成一个系统里的一颗。然后，系统留下来的规则回到下一次回答。',
+    labels: [[100, 4.5, '刚才的那次回答', 's at-0', 'r'], [100, 4.5, '刚才的那项任务', 's at-1', 'r']] }),
   planes: () => grain('planes', { ar: 1.06, arm: 0.92, aria: '三层叠放的平面。最下面是账本，事件按先后排成行。中间是视图，同一批事件排成团、时间线和图谱。最上面是策略，只留一个口，少数事件通过它进入当前的决策。每个视图里的点都有一条线指回账本。策略还决定何时写：新事件从策略回写到账本的末尾。',
     labels: [[43, 4.5, '当前决策', 'b', 'l'], [69, 20, '策略 Policy', 'b', 'l'], [69, 26.5, '何时读、读多少\n何时写、何时忘', 's', 'l'], [69, 48, '视图 Views', 'b', 'l'], [69, 54.5, '索引、时间线\n图谱，可以有损', 's', 'l'], [69, 81, '账本 Ledger', 'b', 'l'], [69, 86, '只追加', 's', 'l'],
       [7, 36, '回写', 'b acc', 'l'], [7, 40, '追加到末尾', 's', 'l']] }),

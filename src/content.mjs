@@ -36,7 +36,7 @@ export const site = {
   description: 'Appointat，蚂蚁集团 LLM 算法工程师。做 LLM 记忆系统、RSI（递归自我改进）和 LLM × Graph。',
   updated: '2026-12-24',
   url: 'https://appointat.github.io/',
-  ogAlt: '记忆是通往 RSI 的钥匙。右侧是 2022 到 2026 年的轨迹盘。',
+  ogAlt: '记忆是通往 RSI 的钥匙。右侧是一个系统，由很多项任务组成，每一项任务由很多次回答组成。',
 };
 
 export const hero = {
@@ -47,18 +47,17 @@ export const hero = {
     '我为蚂蚁阿福 app 做 LLM 记忆系统，还为它训练了决策模型。现在是算法工程师，以前是 Infra 工程师，再往前是 AI Agent 工程师。奇妙的旅程……',
     'RSI 是递归自我改进（Recursive Self-Improvement），也叫自进化：系统把这一轮得到的规则和工具留下来，用它们改进下一轮的自己。',
   ],
-  // 读法：每行先给图上的元素，再给它的含义。
-  reading: [
-    ['圈', '一圈是一条主题线。由内到外：LLM × Graph、智能体、记忆、RSI。'],
-    ['时间', '沿顺时针方向前进，从 2022 年到现在。'],
-    ['隆起', '这段时间有公开的工作。平台是持续的一段工作，尖峰是一次发布或一次贡献。隆起的高度都相同，不表示工作量。'],
-    ['外圈', '断开的弧线是工作经历，菱形是奖项。'],
-    ['年份', '有些条目只公开了年份：持续的工作画满整年，奖项画在年中。'],
+  // 首屏的图：同一个形状，三个尺度。每行：主题、尺度、颗粒和圆心各是什么。
+  key: [
+    ['mem', '记忆', '一次回答', '颗粒是历史事件，圆心是这一步的决策。'],
+    ['agt', '智能体', '一项任务', '颗粒是一次次回答，圆心是下一轮的假设。'],
+    ['rsi', 'RSI', '一个系统', '颗粒是一项项任务，圆心是留下来的规则。规则传回每一次回答。'],
   ],
-  legendTitle: '图上的编号',
-  legendHint: '指向一条，图上只亮这一项',
-  awards: { k: '奖项', v: ['蚂蚁集团 AI X-STAR（AI 先锋奖），2026', '蚂蚁集团开源先锋奖，2024', 'MCM/ICM 2022 特等奖，前 0.16%'] },
+  keyNote: '细丝是被读到的经验，中间的圆圈是它们经过的通道。颗粒的数量是示意。',
 };
+
+// 全页分两半：先是看法，再是做过的事。
+export const parts = [{ id: 'ideas', name: '看法' }, { id: 'work', name: '做过的事' }];
 
 export const scales = {
   id: 'scales', num: '01', nav: '尺度',
@@ -78,9 +77,18 @@ export const scales = {
 
 // 时间线。只知道年份的条目画满整年。月份来自公开页面：文章发布日期、PR 与 commit 日期、仓库创建日期。
 export const timeline = {
-  id: 'path', num: '02', nav: '轨迹',
+  id: 'path', num: '05', nav: '轨迹',
   title: '按主题读 2022–2026 的轨迹',
-  lede: '横向是时间，纵向是主题。只知道年份的条目画满整年。最右一列是现在。',
+  lede: '盘和时间线是同一份数据，编号相同。',
+  hint: '指向时间线里的一条，盘上只亮这一项。',
+  // 读法：每行先给图上的元素，再给它的含义。
+  reading: [
+    ['圈', '一圈是一条主题线。由内到外：LLM × Graph、智能体、记忆、RSI。'],
+    ['时间', '沿顺时针方向前进，从 2022 年到现在。'],
+    ['隆起', '这段时间有公开的工作。平台是持续的一段工作，尖峰是一次发布或一次贡献。隆起的高度都相同，不表示工作量。'],
+    ['外圈', '断开的弧线是工作经历，菱形是奖项。'],
+    ['年份', '有些条目只公开了年份：持续的工作画满整年，奖项画在年中。'],
+  ],
   years: [2022, 2023, 2024, 2025, 2026],
   lanes: [
     { id: 'work', name: '工作', rows: 1 },
@@ -112,8 +120,8 @@ export const timeline = {
 
     { lane: 'agt', kind: 'bar', from: 2023, to: 2024, row: 0, label: 'CAMEL-AI · 核心维护者', when: '2023–2024', long: 'CAMEL-AI：核心维护者' },
     { lane: 'agt', kind: 'bar', from: 2024, to: 2025, row: 1, label: 'Chat2Graph · 第一贡献者 · OSPP 2025 导师', when: '2024–2025', long: 'Chat2Graph：第一贡献者，OSPP 2025 导师' },
-    { lane: 'agt', kind: 'point', at: [2026, 10], row: 0, side: 'l', label: 'Magpie · 修复', when: '2026-10', long: 'Magpie：修复 Codex 代理 bug' },
-    { lane: 'agt', kind: 'post', at: [2026, 12], row: 1, orbitRow: 0, side: 'l', label: 'CAMEL 论文 · 作者之一', when: '2026-12', long: '论文：CAMEL Framework，作者之一' },
+    { lane: 'agt', kind: 'point', at: [2026, 10], row: 1, orbitRow: 0, side: 'l', label: 'Magpie · 修复', when: '2026-10', long: 'Magpie：修复 Codex 代理 bug' },
+    { lane: 'agt', kind: 'post', at: [2026, 12], row: 0, side: 'l', label: 'CAMEL 论文 · 作者之一', when: '2026-12', long: '论文：CAMEL Framework，作者之一' },
 
     { lane: 'graph', kind: 'bar', from: 2024, to: 2024, row: 0, label: 'DB-GPT · GraphRAG 模块维护者', when: '2024', long: 'DB-GPT：GraphRAG 模块维护者' },
     { lane: 'graph', kind: 'point', at: [2026, 2], row: 0, side: 'r', label: 'GeaFlow · CASTS', when: '2026-02', long: 'Apache GeaFlow：CASTS，图遍历上的 LLM 推理算子' },
@@ -122,13 +130,14 @@ export const timeline = {
     { lane: 'rsi', kind: 'post', at: [2026, 12], row: 0, side: 'l', label: '可规模化的 Verifier', when: '2026-12', long: '文章：可规模化的 Verifier 是 RSI 的核心' },
     { lane: 'rsi', kind: 'now', row: 0, label: 'RSI 系统：已初步建立' },
   ],
+  axes: '横向是时间，纵向是主题，最右一列是现在。',
   note: '实习和 Infra 工程师在 2025 年内交接，月份没有公开，图上画在年中。Chat2Graph 是图原生的智能体系统，它也属于「LLM × Graph」这条线。CAMEL-Scale 等较小的条目见「开源」一节。',
 };
 
 // 三组看法。每条：statement 是原话的短句化；body 是解释；eg 是例子；src 是出处；fig 是图的名字。
 export const themes = [
   {
-    id: 'memory', theme: 'mem', num: '03', nav: '记忆',
+    id: 'memory', theme: 'mem', num: '02', nav: '记忆',
     title: '把记忆当作通道，而不是仓库',
     lede: '记忆的价值不在于存了多少历史。它在于历史能不能影响当前的决策。',
     // 版式由内容的关系决定：side = 一张主图；top = 横向的过程；pair = 并列。
@@ -183,7 +192,7 @@ export const themes = [
     ],
   },
   {
-    id: 'agents', theme: 'agt', num: '04', nav: '智能体',
+    id: 'agents', theme: 'agt', num: '03', nav: '智能体',
     title: '少给智能体手写结构',
     lede: '分工要清楚，流程要少写。工作流应该由系统搜索和优化出来，而不是由人写成 SOP。',
     rows: [{ l: 'pair', k: '分工要清楚', ids: ['A1', 'A2'] }, { l: 'pair', k: '流程要少写', ids: ['A3', 'A4'] }],
@@ -233,7 +242,7 @@ export const themes = [
 ];
 
 export const rsi = {
-  id: 'rsi', theme: 'rsi', num: '05', nav: 'RSI',
+  id: 'rsi', theme: 'rsi', num: '04', nav: 'RSI',
   title: '让每一次裁决沉淀下来',
   lede: '模型的权重是固定的。能自我改进的是模型外围的工程系统：这一轮留下的规则、验证脚本和实验台账，改变下一轮的工作方式。',
   claims: [

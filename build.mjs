@@ -30,7 +30,6 @@ const secHead = (s) => `
 
 const heroHtml = () => {
   const h = C.hero;
-  const items = F.orbitItems(C.timeline), disc = F.orbit(C.timeline);
   return `
 <section class="hero" id="top">
   <div class="hero-grid">
@@ -40,27 +39,19 @@ const heroHtml = () => {
       <div class="lede">${h.lede.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     </div>
     <figure class="hero-fig">
-      <div class="disc">${G.orbit(disc)}${disc.svg}</div>
+      ${G.zoom()}
       <figcaption>
-        <p class="k">读法</p>
-        <dl>${h.reading.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        <ul class="scale-key">${h.key.map(([th, name, scale, s]) => `<li class="t-${th}"><b>${esc(name)}</b><i>${esc(scale)}</i><span>${esc(s)}</span></li>`).join('')}</ul>
+        <p>${esc(h.keyNote)}</p>
       </figcaption>
     </figure>
   </div>
-  <div class="hero-strip">
-    <div class="legend">
-      <p class="k">${esc(h.legendTitle)}<span class="hint">${esc(h.legendHint)}</span></p>
-      <ol>
-        ${items.map((i) => `<li class="t-${i.lane} lg-${i.n}"><span class="n">${String(i.n).padStart(2, '0')}</span><span>${esc(i.long ?? i.label)}</span><span class="when">${esc(i.when)}</span></li>`).join('\n        ')}
-      </ol>
-    </div>
-    <div class="awards">
-      <p class="k">${esc(h.awards.k)}</p>
-      <ul>${h.awards.v.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>
-    </div>
-  </div>
 </section>`;
 };
+
+// 两半的分界：名字，和这一半里的各节
+const partHtml = (p, secs) => `
+<div class="part" id="${p.id}"><p>${esc(p.name)}</p><ul>${secs.map((s) => `<li><a href="#${s.id}"><i>${s.num}</i>${esc(s.nav)}</a></li>`).join('')}</ul></div>`;
 
 const scalesHtml = () => {
   const s = C.scales;
@@ -88,16 +79,25 @@ const timelineHtml = () => {
       .sort((x, y) => (y.at?.[1] ?? 0) - (x.at?.[1] ?? 0));
     if (its.length) groups.push([String(yr), its]);
   });
+  const items = F.orbitItems(tl), disc = F.orbit(tl), no = (i) => items.find((q) => q.label === i.label && q.lane === i.lane)?.n;
   const list = groups.map(([g, its]) => `
     <li class="tlm-group"><h3>${g}</h3><ul>
-      ${its.map((i) => `<li class="t-${i.lane}"><span class="tlm-lane">${esc(C.themeNames[i.lane])}</span><span class="tlm-text">${esc(i.long ?? i.label)}${i.when && i.when !== g ? `<i>${esc(i.when)}</i>` : ''}</span></li>`).join('\n      ')}
+      ${its.map((i) => `<li class="t-${i.lane}"${no(i) ? ` data-n="${no(i)}"` : ''}><span class="tlm-lane">${esc(C.themeNames[i.lane])}</span><span class="tlm-text">${no(i) ? `<b class="n">${String(no(i)).padStart(2, '0')}</b>` : ''}${esc(i.long ?? i.label)}${i.when && i.when !== g ? `<i>${esc(i.when)}</i>` : ''}</span></li>`).join('\n      ')}
     </ul></li>`).join('');
   return `
 <section id="${tl.id}">${secHead(tl)}
+  <figure class="orbit-fig">
+    <div class="disc">${G.orbit(disc)}${disc.svg}</div>
+    <figcaption>
+      <p class="k">读法</p>
+      <dl>${tl.reading.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <p class="hint">${esc(tl.hint)}</p>
+    </figcaption>
+  </figure>
   <div class="tl-desktop" aria-hidden="true">${F.timelineSvg(tl)}</div>
   <ol class="tl-mobile">${list}
   </ol>
-  <p class="note">${esc(tl.note)}</p>
+  <p class="note"><span class="tl-axes">${esc(tl.axes)}</span>${esc(tl.note)}</p>
 </section>`;
 };
 
@@ -243,11 +243,11 @@ const backgroundHtml = () => {
 
 /* ---------- 页面 ---------- */
 
-const navItems = [C.scales, C.timeline, ...C.themes, C.rsi, C.projects, C.writing, C.background];
+const halves = [[C.scales, ...C.themes, C.rsi], [C.timeline, C.projects, C.writing, C.background]];
 const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#111318"/><circle cx="12" cy="16" r="5" fill="#3d7bff"/><circle cx="21" cy="16" r="5" fill="#ff5a3a"/></svg>')}`;
 
-// 指向清单里的一条，盘上只亮对应的隆起；指向隆起，清单里只亮对应的一条。不用 JavaScript。
-const hoverCss = `@media (hover: hover) {\n${F.orbitItems(C.timeline).map((i) => `.hero:has(.lg-${i.n}:hover) .o-hill:not(.o-h${i.n}), .hero:has(.o-h${i.n}:hover) .legend li:not(.lg-${i.n}) { opacity: .16; }`).join('\n')}\n.hero:has(.legend li:hover) .o-band { opacity: .3; }\n}`;
+// 指向时间线里的一条，盘上只亮对应的隆起；指向隆起，时间线里只亮对应的一条。
+const hoverCss = `@media (hover: hover) {\n${F.orbitItems(C.timeline).map((i) => `#path:has(.tl-i[data-n="${i.n}"]:hover) .o-hill:not(.o-h${i.n}) { opacity: .16; } #path:has(.o-h${i.n}:hover) .tl-i:not([data-n="${i.n}"]) { opacity: .22; }`).join('\n')}\n}`;
 
 const html = `<!doctype html>
 <html lang="zh-CN">
@@ -273,24 +273,26 @@ const html = `<!doctype html>
 ${css}
 ${hoverCss}
 </style>
-<noscript><style>.grain, .ro { display: none; } .o-fill { fill: var(--accent); fill-opacity: .16; }</style></noscript>
+<noscript><style>.grain, .ro, .hero-fig figcaption > p { display: none; } .o-fill { fill: var(--accent); fill-opacity: .16; }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top">${esc(C.site.name)}</a>
-    <nav aria-label="本页目录">${navItems.map((s) => `<a href="#${s.id}">${esc(s.nav)}</a>`).join('')}</nav>
+    <nav aria-label="本页目录">${C.parts.map((p, i) => `<span class="nav-part"><a class="nav-k" href="#${p.id}">${esc(p.name)}</a>${halves[i].map((s) => `<a href="#${s.id}">${esc(s.nav)}</a>`).join('')}</span>`).join('')}</nav>
     <label class="motion"><input type="checkbox" id="still"><span>暂停动画</span></label>
     <a class="gh" href="${C.L.github}" target="_blank" rel="noopener">GitHub</a>
   </div>
 </header>
 <main id="main" class="wrap">
 ${heroHtml()}
+${partHtml(C.parts[0], halves[0])}
 ${scalesHtml()}
-${timelineHtml()}
 ${C.themes.map(themeHtml).join('\n')}
 ${rsiHtml()}
+${partHtml(C.parts[1], halves[1])}
+${timelineHtml()}
 ${projectsHtml()}
 ${writingHtml()}
 ${backgroundHtml()}

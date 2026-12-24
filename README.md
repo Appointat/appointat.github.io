@@ -40,7 +40,7 @@ node shoot.mjs "$PWD/../index.html" "$PWD/../shots" dark   # 深色
 
 ## 更新分享预览图
 
-`og.png` 是分享链接时显示的图。改了首屏的标题或时间线的数据后，重新生成它（需要 Playwright，见上一节）：
+`og.png` 是分享链接时显示的图。改了首屏的标题或图以后，重新生成它（需要 Playwright，见上一节）：
 
 ```bash
 node scripts/og.mjs

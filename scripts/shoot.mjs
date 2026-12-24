@@ -48,7 +48,7 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
     }
     // 颗粒图上的文字：不越出页面，不互相重叠
     for (const el of document.querySelectorAll('.grain')) {
-      const bs = [...el.querySelectorAll('.lb')].map((q) => ({ s: q.textContent, b: q.getBoundingClientRect() })), name = '颗粒图 ' + el.dataset.g;
+      const bs = [...el.querySelectorAll('.lb')].filter((q) => +getComputedStyle(q).opacity > 0).map((q) => ({ s: q.textContent, b: q.getBoundingClientRect() })), name = '颗粒图 ' + el.dataset.g;
       const host = (el.closest('.claim-fig, figure') ?? el).getBoundingClientRect();
       for (const { s, b } of bs) if (b.left < host.left - 1 || b.right > host.right + 1) r.svg.push(`${name}: 出界「${s}」 ${b.left.toFixed(0)}..${b.right.toFixed(0)} / ${host.left.toFixed(0)}..${host.right.toFixed(0)}`);
       for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i].b, c = bs[j].b, ox = Math.min(a.right, c.right) - Math.max(a.left, c.left), oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (ox > 1 && oy > 3) r.svg.push(`${name}: 重叠「${bs[i].s}」×「${bs[j].s}」 (${ox.toFixed(0)}×${oy.toFixed(0)})`); }
@@ -63,19 +63,19 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
   if (errs.length) console.log('  console errors:', errs);
   await page.screenshot({ path: `${out}/${name}-${scheme}-full.png`, fullPage: true });
   if (name === 'desktop') {
-    await page.locator('.hero-fig').screenshot({ path: `${out}/${name}-${scheme}-orbit.png` });
+    await page.locator('.orbit-fig').screenshot({ path: `${out}/${name}-${scheme}-orbit.png` });
     const figs = page.locator('.claim-fig');
     for (let i = 0; i < await figs.count(); i++) await figs.nth(i).screenshot({ path: `${out}/${name}-${scheme}-fig-${String(i + 1).padStart(2, '0')}.png` });
   }
   if (name !== 'tablet') {
     await page.addStyleTag({ content: '.top{position:static!important}' }); // 分节截图时不让吸顶栏盖住内容
-    const ids = ['top', 'scales', 'path', 'memory', 'agents', 'rsi', 'oss', 'writing', 'background'];
+    const ids = ['top', 'scales', 'memory', 'agents', 'rsi', 'path', 'oss', 'writing', 'background'];
     for (const id of ids) await page.locator('#' + id).screenshot({ path: `${out}/${name}-${scheme}-${id}.png` });
   }
   if (name === 'mobile') {
     const figs = page.locator('.claim-fig');
     for (let i = 0; i < await figs.count(); i++) await figs.nth(i).screenshot({ path: `${out}/${name}-${scheme}-fig-${String(i + 1).padStart(2, '0')}.png` });
-    await page.locator('.hero-fig').screenshot({ path: `${out}/${name}-${scheme}-orbit.png` });
+    await page.locator('.orbit-fig').screenshot({ path: `${out}/${name}-${scheme}-orbit.png` });
     await page.locator('.small-claims').screenshot({ path: `${out}/${name}-${scheme}-rsi-small.png` });
   }
   await ctx.close();

@@ -84,7 +84,7 @@ function makeG(el) {
   }
   // 图下面的读数和步骤
   g.say = (s) => { const o = g.root.querySelector('.ro'); if (o && o.textContent !== s) o.textContent = s; };
-  g.step = (n) => { if (g._st === n) return; g._st = n; g.root.querySelectorAll('.steps li').forEach((li, i) => li.classList.toggle('on', n < 0 || i === n)); };
+  g.step = (n) => { if (g._st === n) return; g._st = n; g.root.querySelectorAll('.steps li, .scale-key li').forEach((li, i) => li.classList.toggle('on', n < 0 || i === n)); };
   return g;
 }
 
@@ -118,6 +118,7 @@ function start() {
   const ro = new ResizeObserver((es) => { es.forEach((e) => { const f = e.target._f, b = e.contentRect; if (f.s && (abs(b.width - f.g.w) > 0.5 || abs(b.height - f.g.h) > 0.5)) build(f); }); kick(); });
   document.querySelectorAll('.grain').forEach((el) => {
     const f = { name: el.dataset.g, o: JSON.parse(el.dataset.o || '{}'), g: makeG(el), t: 0, on: false, dirty: true };
+    f.g.poke = () => { f.dirty = true; kick(); };
     el._f = f; figs.push(f); io.observe(el); ro.observe(el);
     const at = (e) => { const b = el.getBoundingClientRect(); if (f.s && f.s.hover) { f.s.hover(e.clientX - b.left, e.clientY - b.top, e.type); f.dirty = true; kick(); } };
     el.addEventListener('pointermove', at);
