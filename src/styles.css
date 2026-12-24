@@ -169,7 +169,7 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .fig-tl .tl-k { fill: var(--ink-2); }
 
 /* 02–04 看法 */
-/* 版式跟着内容的关系走：side 是一张主图配短文，top 是横向展开的过程，pair 是并列的两件事 */
+/* 版式跟着内容的关系走：side 是一张主图配短文，top 是横向展开的过程。每条看法独占一行。 */
 .row { border-top: 1px solid var(--line); padding: var(--s12) 0 var(--s16); }
 .row-k { font: 650 18px/1.4 var(--sans); margin-bottom: var(--s8); display: flex; align-items: center; gap: var(--s4); }
 .row-k::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -185,12 +185,7 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .l-top .n-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .l-top .n-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); row-gap: var(--s12); }
 .l-top .n-3 > :first-child { grid-column: 1 / -1; }
-.row-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); grid-template-rows: repeat(3, auto); }
-.row-pair .row-k { grid-column: 1 / -1; }
-.l-pair { grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--s5); }
-.l-pair .claim-figs { order: 1; }
-.l-pair .claim-text { order: 2; }
-.row-pair:has(.row-k) { grid-template-rows: repeat(4, auto); }
+.claim + .claim { border-top: 1px solid var(--line); margin-top: var(--s16); padding-top: var(--s12); }
 
 .missing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); border-top: 1px solid var(--line); padding-top: var(--s5); margin: var(--s2) 0; }
 .missing li { display: grid; font-size: 14px; line-height: 1.6; }
@@ -307,11 +302,14 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .fig-orbit .o-c3 { font: 11px var(--sans); fill: var(--ink-2); }
 
 /* 05 RSI 的短条目 */
-.small-claims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--s10); border-top: 1px solid var(--line); padding: var(--s12) 0; }
-.small-claims article { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: var(--s3); align-content: start; }
-.small-claims h3 { font-size: 18px; }
+/* 图和上面各条看法的图对齐在同一列，但矮一些 */
+.small-claims article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 570px); grid-template-rows: repeat(3, auto) 1fr; column-gap: var(--s16); row-gap: var(--s3); align-items: start; border-top: 1px solid var(--line); padding: var(--s10) 0; }
+.small-claims article > * { grid-column: 1; }
+.small-claims .claim-fig { grid-column: 2; grid-row: 1 / 5; }
+.small-claims .grain { --ar: 2.3 !important; }
+.small-claims h3 { font-size: 21px; }
 .small-claims .claim-id { margin: 0; }
-.small-claims .claim-line { font-size: 15px; line-height: 1.7; }
+.small-claims .claim-line { font-size: 16px; }
 .decisions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--s10); align-items: center; padding: var(--s8) 0; border-top: 1px solid var(--line); }
 .decisions p { font-size: 16px; color: var(--ink-2); }
 .decisions ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s10); }
@@ -422,7 +420,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .l-side .src, .l-top .src { order: 4; }
   .l-top .n-2, .l-top .n-3 { grid-template-columns: minmax(0, 1fr); }
   .claim-fig { max-width: 560px; }
-  .small-claims { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; row-gap: var(--s12); }
+  .small-claims article { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .small-claims .claim-fig { grid-column: 1; grid-row: auto; }
   .decisions { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
   .proj li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s2); }
   .proj .tags { flex-direction: row; }
@@ -501,17 +500,14 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .tlm-group li { grid-template-columns: minmax(0, 1fr); }
 
   .row { padding: var(--s8) 0 var(--s10); }
-  .row-pair { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; row-gap: var(--s12); }
-  .row-pair .row-k { margin-bottom: 0; }
-  .l-pair { grid-row: auto; grid-template-rows: none; }
+  .claim + .claim { margin-top: var(--s12); padding-top: var(--s10); }
   .claim-line { font-size: 16px; }
   .proofs li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); }
   .status-figs { grid-template-columns: minmax(0, 1fr); }
   .status-line { font-size: 18px; }
   .fig-hm .hm-p { font-size: 26px; }
   h3 { font-size: 21px; }
-  .small-claims { grid-template-columns: minmax(0, 1fr); padding: var(--s10) 0; }
-  .small-claims article { grid-row: auto; grid-template-rows: none; }
+  .small-claims article { padding: var(--s8) 0; }
   .small-claims h3 { font-size: 20px; }
   .decisions ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s4); }
   .post-gist { font-size: 19px; }

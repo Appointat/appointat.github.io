@@ -190,7 +190,7 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .fig-tl .tl-k { fill: var(--ink-2); }
 
 /* 02–04 看法 */
-/* 版式跟着内容的关系走：side 是一张主图配短文，top 是横向展开的过程，pair 是并列的两件事 */
+/* 版式跟着内容的关系走：side 是一张主图配短文，top 是横向展开的过程。每条看法独占一行。 */
 .row { border-top: 1px solid var(--line); padding: var(--s12) 0 var(--s16); }
 .row-k { font: 650 18px/1.4 var(--sans); margin-bottom: var(--s8); display: flex; align-items: center; gap: var(--s4); }
 .row-k::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -206,12 +206,7 @@ h2 { font: 650 clamp(28px, 3.3vw, 42px)/1.25 var(--sans); letter-spacing: -.02em
 .l-top .n-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .l-top .n-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); row-gap: var(--s12); }
 .l-top .n-3 > :first-child { grid-column: 1 / -1; }
-.row-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); grid-template-rows: repeat(3, auto); }
-.row-pair .row-k { grid-column: 1 / -1; }
-.l-pair { grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--s5); }
-.l-pair .claim-figs { order: 1; }
-.l-pair .claim-text { order: 2; }
-.row-pair:has(.row-k) { grid-template-rows: repeat(4, auto); }
+.claim + .claim { border-top: 1px solid var(--line); margin-top: var(--s16); padding-top: var(--s12); }
 
 .missing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); border-top: 1px solid var(--line); padding-top: var(--s5); margin: var(--s2) 0; }
 .missing li { display: grid; font-size: 14px; line-height: 1.6; }
@@ -328,11 +323,14 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .fig-orbit .o-c3 { font: 11px var(--sans); fill: var(--ink-2); }
 
 /* 05 RSI 的短条目 */
-.small-claims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--s10); border-top: 1px solid var(--line); padding: var(--s12) 0; }
-.small-claims article { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: var(--s3); align-content: start; }
-.small-claims h3 { font-size: 18px; }
+/* 图和上面各条看法的图对齐在同一列，但矮一些 */
+.small-claims article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 570px); grid-template-rows: repeat(3, auto) 1fr; column-gap: var(--s16); row-gap: var(--s3); align-items: start; border-top: 1px solid var(--line); padding: var(--s10) 0; }
+.small-claims article > * { grid-column: 1; }
+.small-claims .claim-fig { grid-column: 2; grid-row: 1 / 5; }
+.small-claims .grain { --ar: 2.3 !important; }
+.small-claims h3 { font-size: 21px; }
 .small-claims .claim-id { margin: 0; }
-.small-claims .claim-line { font-size: 15px; line-height: 1.7; }
+.small-claims .claim-line { font-size: 16px; }
 .decisions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--s10); align-items: center; padding: var(--s8) 0; border-top: 1px solid var(--line); }
 .decisions p { font-size: 16px; color: var(--ink-2); }
 .decisions ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s10); }
@@ -443,7 +441,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .l-side .src, .l-top .src { order: 4; }
   .l-top .n-2, .l-top .n-3 { grid-template-columns: minmax(0, 1fr); }
   .claim-fig { max-width: 560px; }
-  .small-claims { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; row-gap: var(--s12); }
+  .small-claims article { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .small-claims .claim-fig { grid-column: 1; grid-row: auto; }
   .decisions { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
   .proj li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s2); }
   .proj .tags { flex-direction: row; }
@@ -522,17 +521,14 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .tlm-group li { grid-template-columns: minmax(0, 1fr); }
 
   .row { padding: var(--s8) 0 var(--s10); }
-  .row-pair { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; row-gap: var(--s12); }
-  .row-pair .row-k { margin-bottom: 0; }
-  .l-pair { grid-row: auto; grid-template-rows: none; }
+  .claim + .claim { margin-top: var(--s12); padding-top: var(--s10); }
   .claim-line { font-size: 16px; }
   .proofs li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); }
   .status-figs { grid-template-columns: minmax(0, 1fr); }
   .status-line { font-size: 18px; }
   .fig-hm .hm-p { font-size: 26px; }
   h3 { font-size: 21px; }
-  .small-claims { grid-template-columns: minmax(0, 1fr); padding: var(--s10) 0; }
-  .small-claims article { grid-row: auto; grid-template-rows: none; }
+  .small-claims article { padding: var(--s8) 0; }
   .small-claims h3 { font-size: 20px; }
   .decisions ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s4); }
   .post-gist { font-size: 19px; }
@@ -707,8 +703,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     </div>
   </article>
   </div>
-  <div class="row row-pair">
-  <article class="claim l-pair" id="M3">
+  <div class="row row-side">
+  <article class="claim l-side" id="M3">
     <div class="claim-head">
       <p class="claim-id">M3</p>
       <h3>两种记忆的分别，在于写入成本落在哪里。</h3>
@@ -730,7 +726,9 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       
     </div>
   </article>
-  <article class="claim l-pair" id="M4">
+  </div>
+  <div class="row row-side">
+  <article class="claim l-side" id="M4">
     <div class="claim-head">
       <p class="claim-id">M4</p>
       <h3>遗忘是要设计的特性，不是 bug。</h3>
@@ -761,8 +759,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     <p class="sec-lede">分工要清楚，流程要少写。工作流应该由系统搜索和优化出来，而不是由人写成 SOP。</p>
   </header>
   
-  <div class="row row-pair"><p class="row-k">分工要清楚</p>
-  <article class="claim l-pair" id="A1">
+  <div class="row row-side"><p class="row-k">分工要清楚</p>
+  <article class="claim l-side" id="A1">
     <div class="claim-head">
       <p class="claim-id">A1</p>
       <h3>快思考和慢思考，交给两个模型。</h3>
@@ -782,7 +780,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       
     </div>
   </article>
-  <article class="claim l-pair" id="A2">
+  <article class="claim l-side" id="A2">
     <div class="claim-head">
       <p class="claim-id">A2</p>
       <h3>一个 Leader 主动，多个 Expert 被动。</h3>
@@ -804,8 +802,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     </div>
   </article>
   </div>
-  <div class="row row-pair"><p class="row-k">流程要少写</p>
-  <article class="claim l-pair" id="A3">
+  <div class="row row-side"><p class="row-k">流程要少写</p>
+  <article class="claim l-side" id="A3">
     <div class="claim-head">
       <p class="claim-id">A3</p>
       <h3>工作流应该被搜索出来，而不是手写。</h3>
@@ -825,7 +823,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       
     </div>
   </article>
-  <article class="claim l-pair" id="A4">
+  <article class="claim l-side" id="A4">
     <div class="claim-head">
       <p class="claim-id">A4</p>
       <h3>研究本身就是一个 agent loop。</h3>
@@ -1790,8 +1788,9 @@ dots.forEach(([x, y]) => { const dx = x - c[0], dy = y - c[1], m = hypot(dx, dy)
 g.pen(g.bg); g.c(c[0], c[1], 9); g.pen(g.ink); g.c(c[0], c[1], 5);
 } };
 };
+const more = (w, h) => clamp((w * h) / 45000, 1, 3.2);
 S.target = (g) => {
-const { w, h } = g, R = min(w * 0.205, h * 0.38), c = [[w * 0.25, h * 0.52], [w * 0.75, h * 0.52]], n = 210;
+const { w, h } = g, R = min(w * 0.205, h * 0.38), c = [[w * 0.25, h * 0.52], [w * 0.75, h * 0.52]], n = round(210 * more(w, h));
 const shots = range(n, (i) => [hash(i, 1) * TAU, sqrt(hash(i, 2)), hash(i, 3)]), off = [R * 0.5, -R * 0.42];
 const rings = (x, y, k, al) => range(4, (j) => { const q = (j + 1) / 4 * R * k, m = floor(q * TAU / 2.6); g.pen(g.acc, al); for (let i = 0; i < m; i++) g.d(x + cos((i / m) * TAU) * q, y + sin((i / m) * TAU) * q, j ? 1.3 : 1.9); });
 return { still: 5, draw(t) {
@@ -1805,24 +1804,24 @@ g.pen(g.ink3); g.hair([w / 2, h * 0.08], [w / 2, h * 0.95], { gap: 4, al: 0.6 })
 } };
 };
 S.tube = (g) => {
-const { w, h } = g, n = 6, bw = w * 0.86 / n, x0 = w * 0.07, y0 = h * 0.2, bh = h * 0.6, dots = range(400, (i) => [hash(i, 1), hash(i, 2), hash(i, 3)]);
+const { w, h } = g, n = 6, bw = w * 0.86 / n, x0 = w * 0.07, y0 = h * 0.2, bh = h * 0.6, gap = max(4, bw * 0.09), dots = range(400, (i) => [hash(i, 1), hash(i, 2), hash(i, 3)]);
 const wall = g.layer(() => { const W = bw * n, P = 2 * (W + bh), m = floor(P * 1.7); g.pen(g.ink, 0.85); for (let i = 0; i < m; i++) { const s = hash(i, 11) * P, o = hash(i, 12) ** 3 * 4; const [x, y] = s < W ? [s, -o] : s < W + bh ? [W + o, s - W] : s < 2 * W + bh ? [s - W - bh, bh + o] : [-o, s - 2 * W - bh]; g.d(x0 + x, y0 + y, 1); } });
 return { still: 1.2, draw(t) {
 const D = 3, k = floor(t / D), e = ss(0, 0.42, (t % D) / D);
 for (let i = -1; i <= n; i++) {
-const id = k - i, x = x0 + (i - 1 + e) * bw, m = 90 + hash(id, 7) * 260, fresh = i <= 0;
+const id = k - i, x = x0 + (i - 1 + e) * bw, m = (90 + hash(id, 7) * 260) * more(w, h), fresh = i <= 0;
 const a = i === n ? 1 - e : i === -1 ? 0 : 1; if (a <= 0 || i === -1) continue;
 const yy = i === n ? e * h * 0.2 : i === 0 ? (1 - e) * -h * 0.1 : 0;
 g.pen(fresh ? g.acc : g.ink, (fresh ? 1 : 0.8) * (i === 0 ? e : a));
-for (let j = 0; j < m; j++) { const q = dots[floor(hash(id, j) * 400)]; g.d(x + 4 + q[0] * (bw - 8), y0 + yy + 5 + hash(j, id) * (bh - 10), 1.2 + q[2] * 0.9); }
+for (let j = 0; j < m; j++) { const q = dots[floor(hash(id, j) * 400)]; g.d(x + gap + hash(id + 0.5, j) * (bw - 2 * gap), y0 + yy + 5 + hash(j, id) * (bh - 10), 1.2 + q[2] * 0.9); }
 }
 wall();
 } };
 };
 S.diffuse = (g) => {
-const { w, h } = g, n = 1700, r = rng(31), c = [w * 0.5, h * 0.5], ang = range(n, () => [gauss(r), gauss(r), r()]);
+const { w, h } = g, n = round(1700 * more(w, h)), r = rng(31), c = [w * 0.5, h * 0.5], ang = range(n, () => [gauss(r), gauss(r), r()]);
 return { still: 4.4, draw(t) {
-const p = t % 8, s = 4 + sqrt(max(0, p - 0.7)) * w * 0.088, a = 1 - ss(7.3, 8, p) + ss(0.4, 0, p) * 0;
+const p = t % 8, s = 4 + sqrt(max(0, p - 0.7)) * min(w, h * 1.5) * 0.088, a = 1 - ss(7.3, 8, p) + ss(0.4, 0, p) * 0;
 ang.forEach(([x, y, k], i) => { const jx = noise(i * 0.37, t * 1.6) - 0.5, jy = noise(i * 0.53 + 90, t * 1.6) - 0.5; const px = c[0] + x * s + jx * s * 0.35, py = c[1] + y * s * 0.8 + jy * s * 0.35; if (px < 1 || px > w - 1 || py < 1 || py > h - 1) return; g.pen(g.acc, a * 0.95); g.d(px, py, 1.5 + k * 0.6); });
 } };
 };

@@ -140,8 +140,8 @@ export const themes = [
     id: 'memory', theme: 'mem', num: '02', nav: '记忆',
     title: '把记忆当作通道，而不是仓库',
     lede: '记忆的价值不在于存了多少历史。它在于历史能不能影响当前的决策。',
-    // 版式由内容的关系决定：side = 一张主图；top = 横向的过程；pair = 并列。
-    rows: [{ l: 'side', ids: ['M1'] }, { l: 'top', ids: ['M2'] }, { l: 'pair', ids: ['M3', 'M4'] }],
+    // 版式由内容的关系决定：side = 一张主图配短文；top = 横向的过程。每条看法独占一行。
+    rows: [{ l: 'side', ids: ['M1'] }, { l: 'top', ids: ['M2'] }, { l: 'side', ids: ['M3'] }, { l: 'side', ids: ['M4'] }],
     claims: [
       {
         id: 'M1', h: '记忆是可被决策利用的外部状态，不是存储。',
@@ -195,7 +195,7 @@ export const themes = [
     id: 'agents', theme: 'agt', num: '03', nav: '智能体',
     title: '少给智能体手写结构',
     lede: '分工要清楚，流程要少写。工作流应该由系统搜索和优化出来，而不是由人写成 SOP。',
-    rows: [{ l: 'pair', k: '分工要清楚', ids: ['A1', 'A2'] }, { l: 'pair', k: '流程要少写', ids: ['A3', 'A4'] }],
+    rows: [{ l: 'side', k: '分工要清楚', ids: ['A1', 'A2'] }, { l: 'side', k: '流程要少写', ids: ['A3', 'A4'] }],
     claims: [
       {
         id: 'A1', h: '快思考和慢思考，交给两个模型。',

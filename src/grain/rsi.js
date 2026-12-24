@@ -94,8 +94,10 @@ S.ripple = (g) => {
 };
 
 /* ---------- R4 靶子跟着箭走，还是箭跟着靶子走 ---------- */
+// 图越大，颗粒越多，疏密不变
+const more = (w, h) => clamp((w * h) / 45000, 1, 3.2);
 S.target = (g) => {
-  const { w, h } = g, R = min(w * 0.205, h * 0.38), c = [[w * 0.25, h * 0.52], [w * 0.75, h * 0.52]], n = 210;
+  const { w, h } = g, R = min(w * 0.205, h * 0.38), c = [[w * 0.25, h * 0.52], [w * 0.75, h * 0.52]], n = round(210 * more(w, h));
   const shots = range(n, (i) => [hash(i, 1) * TAU, sqrt(hash(i, 2)), hash(i, 3)]), off = [R * 0.5, -R * 0.42];
   const rings = (x, y, k, al) => range(4, (j) => { const q = (j + 1) / 4 * R * k, m = floor(q * TAU / 2.6); g.pen(g.acc, al); for (let i = 0; i < m; i++) g.d(x + cos((i / m) * TAU) * q, y + sin((i / m) * TAU) * q, j ? 1.3 : 1.9); });
   return { still: 5, draw(t) {
@@ -111,16 +113,16 @@ S.target = (g) => {
 
 /* ---------- R5 加一个，退一个：总数不变 ---------- */
 S.tube = (g) => {
-  const { w, h } = g, n = 6, bw = w * 0.86 / n, x0 = w * 0.07, y0 = h * 0.2, bh = h * 0.6, dots = range(400, (i) => [hash(i, 1), hash(i, 2), hash(i, 3)]);
+  const { w, h } = g, n = 6, bw = w * 0.86 / n, x0 = w * 0.07, y0 = h * 0.2, bh = h * 0.6, gap = max(4, bw * 0.09), dots = range(400, (i) => [hash(i, 1), hash(i, 2), hash(i, 3)]);
   const wall = g.layer(() => { const W = bw * n, P = 2 * (W + bh), m = floor(P * 1.7); g.pen(g.ink, 0.85); for (let i = 0; i < m; i++) { const s = hash(i, 11) * P, o = hash(i, 12) ** 3 * 4; const [x, y] = s < W ? [s, -o] : s < W + bh ? [W + o, s - W] : s < 2 * W + bh ? [s - W - bh, bh + o] : [-o, s - 2 * W - bh]; g.d(x0 + x, y0 + y, 1); } });
   return { still: 1.2, draw(t) {
     const D = 3, k = floor(t / D), e = ss(0, 0.42, (t % D) / D);
     for (let i = -1; i <= n; i++) {
-      const id = k - i, x = x0 + (i - 1 + e) * bw, m = 90 + hash(id, 7) * 260, fresh = i <= 0;
+      const id = k - i, x = x0 + (i - 1 + e) * bw, m = (90 + hash(id, 7) * 260) * more(w, h), fresh = i <= 0;
       const a = i === n ? 1 - e : i === -1 ? 0 : 1; if (a <= 0 || i === -1) continue;
       const yy = i === n ? e * h * 0.2 : i === 0 ? (1 - e) * -h * 0.1 : 0;
       g.pen(fresh ? g.acc : g.ink, (fresh ? 1 : 0.8) * (i === 0 ? e : a));
-      for (let j = 0; j < m; j++) { const q = dots[floor(hash(id, j) * 400)]; g.d(x + 4 + q[0] * (bw - 8), y0 + yy + 5 + hash(j, id) * (bh - 10), 1.2 + q[2] * 0.9); }
+      for (let j = 0; j < m; j++) { const q = dots[floor(hash(id, j) * 400)]; g.d(x + gap + hash(id + 0.5, j) * (bw - 2 * gap), y0 + yy + 5 + hash(j, id) * (bh - 10), 1.2 + q[2] * 0.9); }
     }
     wall();
   } };
@@ -128,9 +130,9 @@ S.tube = (g) => {
 
 /* ---------- R6 稀释：同样多的颗粒，布朗运动 ---------- */
 S.diffuse = (g) => {
-  const { w, h } = g, n = 1700, r = rng(31), c = [w * 0.5, h * 0.5], ang = range(n, () => [gauss(r), gauss(r), r()]);
+  const { w, h } = g, n = round(1700 * more(w, h)), r = rng(31), c = [w * 0.5, h * 0.5], ang = range(n, () => [gauss(r), gauss(r), r()]);
   return { still: 4.4, draw(t) {
-    const p = t % 8, s = 4 + sqrt(max(0, p - 0.7)) * w * 0.088, a = 1 - ss(7.3, 8, p) + ss(0.4, 0, p) * 0;
+    const p = t % 8, s = 4 + sqrt(max(0, p - 0.7)) * min(w, h * 1.5) * 0.088, a = 1 - ss(7.3, 8, p) + ss(0.4, 0, p) * 0;
     ang.forEach(([x, y, k], i) => { const jx = noise(i * 0.37, t * 1.6) - 0.5, jy = noise(i * 0.53 + 90, t * 1.6) - 0.5; const px = c[0] + x * s + jx * s * 0.35, py = c[1] + y * s * 0.8 + jy * s * 0.35; if (px < 1 || px > w - 1 || py < 1 || py > h - 1) return; g.pen(g.acc, a * 0.95); g.d(px, py, 1.5 + k * 0.6); });
   } };
 };
