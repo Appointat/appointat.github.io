@@ -635,7 +635,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     <div class="scales-row t-agt">
       <a class="sc-name" href="#agents"><b>智能体</b><i>一项任务</i></a>
       <div class="sc-flow">
-        <div class="grain g-flow" data-g="flow" data-o='{"kind":"agt"}' style="--ar:5.4;--arm:2.5" aria-hidden="true"><canvas></canvas></div>
+        <div class="grain g-flow" data-g="flow" data-o='{"kind":"agt"}' style="--ar:5.4;--arm:2.5" aria-hidden="true"><canvas></canvas><span class="lb lb-c s on" style="left:50%;top:93%">假设变成下一轮的实验</span></div>
         <div class="sc-cells"><p class="sc-cell sc-0"><em>过去的经验</em>上一轮实验的结果，失败的也算</p><p class="sc-cell sc-1"><em>通道</em>judge 和 verifier 判定，再做归因</p><p class="sc-cell sc-2"><em>下一次决策</em>下一轮的假设</p></div>
       </div>
     </div>
@@ -725,7 +725,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       <p class="src">出处：<a href="https://mp.weixin.qq.com/s/bl77_Mb85C4AKe8h4__V6Q" target="_blank" rel="noopener">几万字都讲不明白的 Memory 架构与思考</a>，公众号「千问AI平台」</p>
     </div>
     <div class="claim-figs n-1">
-      <figure class="claim-fig f-planes"><p class="fig-k" aria-hidden="true"><b>图 M1</b><span></span></p><div class="grain" data-g="planes" style="--ar:1.06;--arm:0.92" role="img" aria-label="三层叠放的平面。最下面是账本，事件按先后排成行。中间是视图，同一批事件排成团、时间线和图谱。最上面是策略，只留一个口，少数事件通过它进入当前的决策。每个视图里的点都有一条线指回账本。"><canvas></canvas><span class="lb lb-l b" style="left:43%;top:4.5%">当前决策</span><span class="lb lb-l b" style="left:69%;top:20%">策略 Policy</span><span class="lb lb-l s" style="left:69%;top:26.5%">何时读、读多少<br>何时写、何时忘</span><span class="lb lb-l b" style="left:69%;top:48%">视图 Views</span><span class="lb lb-l s" style="left:69%;top:54.5%">索引、时间线<br>图谱，可以有损</span><span class="lb lb-l b" style="left:69%;top:81%">账本 Ledger</span><span class="lb lb-l s" style="left:69%;top:86%">只追加</span></div><figcaption>同一批事件，三种排法。指向视图里的一个点，看它指回账本的哪里。事件是模拟的。</figcaption></figure>
+      <figure class="claim-fig f-planes"><p class="fig-k" aria-hidden="true"><b>图 M1</b><span></span></p><div class="grain" data-g="planes" style="--ar:1.06;--arm:0.92" role="img" aria-label="三层叠放的平面。最下面是账本，事件按先后排成行。中间是视图，同一批事件排成团、时间线和图谱。最上面是策略，只留一个口，少数事件通过它进入当前的决策。每个视图里的点都有一条线指回账本。策略还决定何时写：新事件从策略回写到账本的末尾。"><canvas></canvas><span class="lb lb-l b" style="left:43%;top:4.5%">当前决策</span><span class="lb lb-l b" style="left:69%;top:20%">策略 Policy</span><span class="lb lb-l s" style="left:69%;top:26.5%">何时读、读多少<br>何时写、何时忘</span><span class="lb lb-l b" style="left:69%;top:48%">视图 Views</span><span class="lb lb-l s" style="left:69%;top:54.5%">索引、时间线<br>图谱，可以有损</span><span class="lb lb-l b" style="left:69%;top:81%">账本 Ledger</span><span class="lb lb-l s" style="left:69%;top:86%">只追加</span><span class="lb lb-l b acc" style="left:7%;top:36%">回写</span><span class="lb lb-l s" style="left:7%;top:40%">追加到末尾</span></div><figcaption>同一批事件，三种排法。指向视图里的一个点，看它指回账本的哪里。事件是模拟的。</figcaption></figure>
       
     </div>
   </article>
@@ -1292,17 +1292,18 @@ g.pen(g.ink); g.c(end, cy, 8);
 } };
 };
 S.planes = (g, { miss = -1, mini = false }) => {
-const { w, h } = g, r = rng(5), N = mini ? 210 : w < 420 ? 520 : 840, cols = mini ? 21 : w < 420 ? 40 : 56, T = 6;
+const { w, h } = g, r = rng(5), cols = mini ? 21 : w < 420 ? 40 : 56, N = mini ? 210 : cols * (w < 420 ? 12 : 14) + 5, T = 6; // 账本的最后一行留着空位，给新写入的事件
 const pw = w * (mini ? 0.66 : 0.45), sk = w * (mini ? 0.28 : 0.15), x0 = w * (mini ? 0.03 : 0.05), pd = h * (mini ? 0.2 : 0.17);
 const top = mini ? [0.06, 0.39, 0.74] : [0.155, 0.43, 0.76];
 const at = (L, u, v) => [x0 + u * pw + (1 - v) * sk, h * top[L] + v * pd];
+const slot = (i) => at(2, 0.02 + ((i % cols) + 0.5) / cols * 0.96, 0.05 + (floor(i / cols) + 0.5) / ceil(N / cols) * 0.9);
 const ev = range(N, (i) => {
-const tp = floor(r() * T), k = i / N, view = i % 3, row = floor(i / cols);
+const tp = floor(r() * T), k = i / N, view = i % 3;
 let u, v;
 if (view === 0) { u = 0.17 + ((tp % 3) - 1) * 0.105 + gauss(r) * 0.021; v = 0.28 + (tp > 2 ? 0.44 : 0) + gauss(r) * 0.06; } // 向量索引：按意思成团
 else if (view === 1) { u = 0.37 + k * 0.27; v = 0.1 + tp * 0.16 + gauss(r) * 0.012; } // 时间线：按先后成行
 else { const a = (tp / T) * TAU, b = r() < 0.5 ? ((tp + 1) / T) * TAU : ((tp + 3) / T) * TAU, m = r() ** 1.7; u = 0.84 + 0.115 * mix(cos(a), cos(b), m); v = 0.5 + 0.4 * mix(sin(a), sin(b), m); } // 图谱：落在连线上
-return { tp, view, L: at(2, 0.02 + ((i % cols) + 0.5) / cols * 0.96, 0.05 + (row + 0.5) / ceil(N / cols) * 0.9), V: at(1, clamp(u, 0.02, 0.98), clamp(v, 0.04, 0.96)), P: [r(), r()] };
+return { tp, view, L: slot(i), V: at(1, clamp(u, 0.02, 0.98), clamp(v, 0.04, 0.96)), P: [r(), r()] };
 });
 const quad = (L) => [at(L, 0, 0), at(L, 1, 0), at(L, 1, 1), at(L, 0, 1), at(L, 0, 0)];
 const hole = at(0, 0.5, 0.5), rx = w * (mini ? 0.075 : 0.05), dec = [hole[0], h * 0.045];
@@ -1327,7 +1328,7 @@ if (mini) return { still: 0, quiet: true, draw: bg };
 let held = null;
 const pick = (tp) => [0, 1, 2].flatMap((v) => ev.filter((e) => e.tp === tp && e.view === v).slice(-13).filter((_, i) => i % 2 === 0));
 const sets = range(T, pick), D = 5.2;
-const loop = (s) => [bez(dec[0] - 12, x0 - w * 0.02, x0 - w * 0.06, at(2, 0, 1)[0], s), bez(dec[1], h * 0.05, h * 0.82, at(2, 0, 1)[1] - 2, s)];
+const from = at(0, 0, 0.62), room = cols - 5, back = (to, s) => [bez(from[0], x0 - w * 0.045, x0 - w * 0.06, to[0], s), bez(from[1], from[1] + h * 0.03, to[1] - h * 0.12, to[1], s)];
 return { still: 3.4, hover(x, y) { let b = 900, f = null; ev.forEach((e) => { const k = (e.V[0] - x) ** 2 + (e.V[1] - y) ** 2; if (k < b) { b = k; f = e; } }); held = f ? f.tp : null; }, leave() { held = null; }, draw(t) {
 bg();
 const n = floor(t / D), p = (t % D) / D, tp = held ?? (n * 5 + 2) % T, set = sets[tp], hold = held !== null;
@@ -1340,8 +1341,11 @@ g.pen(g.acc, 0.6 * off); g.ln([e.V, [mix(e.V[0], hx, up), mix(e.V[1], hole[1], u
 if (up > 0.98) { g.ln([[hx, hole[1]], [mix(hx, dec[0], 0.96), dec[1]]], 1); const s = mod(t * 0.55 + i / set.length, 1); g.pen(g.acc, off); g.d(mix(e.V[0], hx, s), mix(e.V[1], hole[1], s), 3); g.d(mix(hx, dec[0], s), mix(hole[1], dec[1], s), 2.6); }
 });
 g.pen(g.acc); g.c(dec[0], dec[1], 7);
-g.pen(g.acc, 0.35); range(90, (i) => { const [x, y] = loop(i / 89); g.d(x, y, 1.3); });
-range(14, (i) => { const s = mod(t * 0.16 + i / 14, 1), [x, y] = loop(s); g.pen(g.acc, 0.9); g.d(x, y, 2.4); });
+const m = n % room, to = slot(N + m), wr = hold ? 0 : ss(0.64, 0.88, p);
+g.pen(g.acc); for (let i = 0; i < m; i++) g.d(...slot(N + i), 2.6); // 已经写进去的
+g.pen(g.acc, 0.5); g.ln(range(50, (i) => back(to, i / 49)), 1.1); g.pen(g.bg); g.c(to[0], to[1], 3.4); g.pen(g.acc); wr >= 1 ? g.c(to[0], to[1], 3.4) : g.o(to[0], to[1], 3, 1.1);
+if (wr > 0 && wr < 1) range(7, (i) => { const q = wr - i * 0.022; if (q > 0) { const [x, y] = back(to, q); g.pen(g.acc, 1 - i * 0.13); g.c(x, y, 3.8 - i * 0.4); } });
+if (wr >= 1 && p < 0.99) { const e = clamp((p - 0.88) / 0.11); g.pen(g.acc, 1 - e); g.o(to[0], to[1], 4 + e * 12, 1.3); }
 } };
 };
 const DAY = (m, d) => [0, 31, 59, 90, 120, 151, 181, 212][m - 1] + d;

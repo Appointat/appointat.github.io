@@ -38,8 +38,9 @@ const bx = (d) => (bt.l + ((d - bt.d0) / (bt.d1 - bt.d0)) * (1 - bt.l)) * 100, b
 const stops = [0, 0.18, 0.35, 0.54, 0.84];
 
 export const scenes = {
-  planes: () => grain('planes', { ar: 1.06, arm: 0.92, aria: '三层叠放的平面。最下面是账本，事件按先后排成行。中间是视图，同一批事件排成团、时间线和图谱。最上面是策略，只留一个口，少数事件通过它进入当前的决策。每个视图里的点都有一条线指回账本。',
-    labels: [[43, 4.5, '当前决策', 'b', 'l'], [69, 20, '策略 Policy', 'b', 'l'], [69, 26.5, '何时读、读多少\n何时写、何时忘', 's', 'l'], [69, 48, '视图 Views', 'b', 'l'], [69, 54.5, '索引、时间线\n图谱，可以有损', 's', 'l'], [69, 81, '账本 Ledger', 'b', 'l'], [69, 86, '只追加', 's', 'l']] }),
+  planes: () => grain('planes', { ar: 1.06, arm: 0.92, aria: '三层叠放的平面。最下面是账本，事件按先后排成行。中间是视图，同一批事件排成团、时间线和图谱。最上面是策略，只留一个口，少数事件通过它进入当前的决策。每个视图里的点都有一条线指回账本。策略还决定何时写：新事件从策略回写到账本的末尾。',
+    labels: [[43, 4.5, '当前决策', 'b', 'l'], [69, 20, '策略 Policy', 'b', 'l'], [69, 26.5, '何时读、读多少\n何时写、何时忘', 's', 'l'], [69, 48, '视图 Views', 'b', 'l'], [69, 54.5, '索引、时间线\n图谱，可以有损', 's', 'l'], [69, 81, '账本 Ledger', 'b', 'l'], [69, 86, '只追加', 's', 'l'],
+      [7, 36, '回写', 'b acc', 'l'], [7, 40, '追加到末尾', 's', 'l']] }),
   missing: (i) => grain('planes', { ar: 1.25, o: { mini: true, miss: i }, cls: 'g-miss' }),
   bitemp: () => grain('bitemp', { ar: 1.2, arm: 1.02, o: bt, aria: '横轴是事实在世界里为真的时间，纵轴是系统记下它的时间。3 月 1 日系统记下住在杭州。5 月 10 日追加一条更正：4 月起住在上海。之后问 3 月，答案仍是杭州；问 4 月以后，答案是上海。',
     labels: [[bt.l * 100, 1.8, '→ 世界里何时为真（valid time）', 's', 'l'], ...[[3, '3 月'], [4, '4 月'], [5, '5 月'], [6, '6 月']].map(([m, s]) => [bx(DAY(m, 1)), 8.6, s, 'm', 'l']),
@@ -71,6 +72,6 @@ export const scenes = {
   choice: (k) => grain('choice', { ar: 1.55, o: { k }, cls: 'g-choice' }),
   statusBefore: () => grain('read', { ar: 1.75, arm: 1.3, aria: '很多段对话，人一次只能读一段。' }),
   statusAfter: () => grain('read', { ar: 1.75, arm: 1.3, o: { pairs: true }, aria: '成对的对话，每一对只差一句话。一条竖线扫过去，整列一起核对。' }),
-  flow: (kind) => grain('flow', { ar: kind === 'agt' ? 5.4 : 5.8, arm: 2.5, o: { kind }, cls: 'g-flow' }),
+  flow: (kind) => grain('flow', { ar: kind === 'agt' ? 5.4 : 5.8, arm: 2.5, o: { kind }, cls: 'g-flow', labels: kind === 'agt' ? [[50, 93, '假设变成下一轮的实验', 's on']] : [] }),
   orbit: ({ hills, rings }) => grain('orbit', { ar: 1, o: { hills, rings }, cls: 'g-orbit' }),
 };
