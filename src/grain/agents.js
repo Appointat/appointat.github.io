@@ -131,21 +131,19 @@ S.tree = (g, { iters }) => {
 
 /* ---------- A4 研究的循环：一圈是一轮，失败的实验留在圈上 ---------- */
 S.spiral = (g) => {
-  const { w, h } = g, cx = w / 2, cy = h * 0.5, R0 = min(w * 0.34, h * 0.4), r = rng(9), N = 10, err = [];
+  const { w, h } = g, cx = w / 2, cy = h * 0.5, R0 = min(w * 0.32, h * 0.4), r = rng(9), N = 10, err = [];
   // 玩具问题：猜一个目标。没有变好就是失败；失败的位置会被记住，下一轮避开它附近。
   const goal = [0.63, 0.37], tried = []; let best = 1;
   for (let i = 0; i < N; i++) { let p, k = 0; do { const b = tried.filter((q) => q.ok).pop(); p = b ? [b.p[0] + gauss(r) * best * 0.62, b.p[1] + gauss(r) * best * 0.62] : [r(), r()]; k++; } while (k < 60 && tried.some((q) => !q.ok && hypot(q.p[0] - p[0], q.p[1] - p[1]) < best * 0.26)); const e = hypot(p[0] - goal[0], p[1] - goal[1]); const ok = e < best * 0.97; if (ok) best = e; tried.push({ p, ok }); err.push(best); }
   const rad = (s) => { const i = clamp(s, 0, N), a = (k) => R0 * (0.2 + 0.8 * (1 - k / N) ** 1.05); return a(i); };
   const at = (s, e = 0) => { const a = s * TAU - PI / 2, q = rad(s) + e; return [cx + cos(a) * q * 1.12, cy + sin(a) * q]; };
-  const dust = range(w < 420 ? 4200 : 9000, () => [N * (1 - sqrt(1 - r() * 0.94)), gauss(r), r()]).sort((a, b) => a[0] - b[0]);
+  const dust = range(w < 420 ? 4200 : 9000, () => [N * min(0.9999, r() < 1 / 3 ? r() : 1 - sqrt(1 - r())), gauss(r), r()]).sort((a, b) => a[0] - b[0]);
   return { still: 15.5, draw(t) {
     const D = 21, head = min(N, ((t % D) / 15) * N), gap = R0 * 0.8 / N;
-    dust.forEach(([s, e, k]) => { if (s > head) return; const near = ss(1.2, 0, head - s), [x, y] = at(s, e * gap * 0.13); g.pen(g.ink, 0.42 + 0.4 * k + 0.2 * near); g.d(x, y, 1 + 0.6 * near + k * 0.4); });
-    for (let i = 1; i < N; i++) { // 失败的实验在后面的假设里回放
-      if (i > head) break;
-      const top = at(i);
-      tried.forEach((q, j) => { if (q.ok || j + 0.5 > i - 0.4 || i - j > 3) return; const f = at(j + 0.5), a = ss(0, 0.35, head - i); g.pen(g.blue, 0.6 + 0.4 * ss(1, 0, head - i)); const m = ((u) => { const out = R0 * (0.42 + 0.3 * (i - j)); return [bez(f[0], f[0] - out, top[0] - out, top[0], u), bez(f[1], mix(f[1], cy, 0.25), mix(top[1], cy, 0.25), top[1], u)]; }); g.fil(m, 0.9, 30, a); });
-    }
+    // 失败以后的半圈是蓝色：这次失败成为记忆，经过归因，带进下一轮的假设。一次失败只有一条路。
+    const lost = (s) => s % 1 >= 0.5 && s < N && !tried[floor(s)].ok;
+    dust.forEach(([s, e, k]) => { if (s > head) return; const near = ss(1.2, 0, head - s), [x, y] = at(s, e * gap * 0.13), m = lost(s); g.pen(m ? g.blue : g.ink, m ? 0.75 + 0.25 * k : 0.42 + 0.4 * k + 0.2 * near); g.d(x, y, 1 + 0.6 * near + k * 0.4 + (m ? 0.35 : 0)); });
+    tried.forEach((q, j) => { if (q.ok || j + 1 > head) return; g.pen(g.blue); range(3, (n) => { const [x, y] = at(j + 0.5 + 0.5 * mod(t * 0.16 + n / 3 + hash(j, 4), 1)); g.c(x, y, 1.9); }); });
     tried.forEach((q, j) => { if (j + 0.5 > head) return; const [x, y] = at(j + 0.5); g.pen(g.bg); g.c(x, y, 4.6); g.pen(g.red); q.ok ? g.c(x, y, 2.9) : g.o(x, y, 2.8, 0.8); });
     range(ceil(min(N - 0.01, head)), (j) => { const [x, y] = at(j); g.pen(g.bg); g.c(x, y, 3.8); g.pen(g.ink); g.c(x, y, 2.2); });
     const [x, y] = at(head); g.pen(g.ink); g.c(x, y, 4.2);

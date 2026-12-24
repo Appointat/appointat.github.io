@@ -869,7 +869,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       <p class="src">出处：<a href="https://github.com/TuGraph-family/chat2graph/blob/master/doc/zh-cn/principle/workflow_generator.md" target="_blank" rel="noopener">Chat2Graph · 工作流自动生成</a>；<a href="https://summer.ospp.ac.cn/2025/org/prodetail/257280066" target="_blank" rel="noopener">我带的 OSPP 2025 项目</a></p>
     </div>
     <div class="claim-figs n-1">
-      <figure class="claim-fig f-tree"><p class="fig-k" aria-hidden="true"><b>图 A3</b><span></span></p><div class="grain" data-g="tree" data-o='{"iters":1500}' style="--ar:1.5;--arm:1.2" role="img" aria-label="一棵从上往下长的搜索树。得分高的分支被反复搜索，长得又粗又密；得分低的分支很快停下。"><canvas></canvas></div><p class="ro">1,500 次搜索</p><figcaption>这棵树是真的搜索出来的：本页在一个玩具问题上现场运行 MCTS，每次换一个问题。它不是 Chat2Graph 的搜索记录。</figcaption></figure>
+      <figure class="claim-fig f-tree"><p class="fig-k" aria-hidden="true"><b>图 A3</b><span></span></p><div class="grain" data-g="tree" data-o='{"iters":1500}' style="--ar:1.5;--arm:1.2" role="img" aria-label="一棵从上往下长的搜索树。得分高的分支被反复搜索，长得又粗又密；得分低的分支很快停下。"><canvas></canvas></div><p class="ro">1,500 次搜索</p><figcaption>丝越多，试得越多。带圆点的是试得最多的一条路。这棵树是真的搜索出来的：本页在一个玩具问题上现场运行 MCTS，每次换一个问题。它不是 Chat2Graph 的搜索记录。</figcaption></figure>
       
     </div>
   </article>
@@ -889,7 +889,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
       
     </div>
     <div class="claim-figs n-1">
-      <figure class="claim-fig f-spiral"><p class="fig-k" aria-hidden="true"><b>图 A4</b><span></span></p><div class="grain" data-g="spiral" style="--ar:1.5;--arm:1.12" role="img" aria-label="一条向内收的螺旋，一圈是一轮研究：假设、实验、判定、归因。失败的实验是空心点，蓝线从它连到后面几轮的假设。"><canvas></canvas><span class="lb lb-c b" style="left:50%;top:2.5%">可证伪的假设</span><span class="lb lb-r b" style="left:94%;top:50%">实验</span><span class="lb lb-c b red" style="left:50%;top:97.5%">judge + verifier 判定</span><span class="lb lb-l b" style="left:6%;top:50%">归因</span></div><figcaption>一圈是一轮，越靠里越接近目标。空心点是失败的实验，蓝线是它在后面几轮里的回放。这是一个玩具问题。</figcaption></figure>
+      <figure class="claim-fig f-spiral"><p class="fig-k" aria-hidden="true"><b>图 A4</b><span></span></p><div class="grain" data-g="spiral" style="--ar:1.5;--arm:1.12" role="img" aria-label="一条向内收的螺旋，一圈是一轮研究：假设、实验、判定、归因。失败的实验是空心点。它后面的半圈是蓝色，一直连到下一轮的假设。"><canvas></canvas><span class="lb lb-c b" style="left:50%;top:2.5%">可证伪的假设</span><span class="lb lb-r b" style="left:94%;top:50%">实验</span><span class="lb lb-c b red" style="left:50%;top:97.5%">judge + verifier 判定</span><span class="lb lb-l b" style="left:6%;top:50%">归因</span></div><figcaption>一圈是一轮，越靠里越接近目标。空心点是失败的实验。它后面的蓝色半圈，把这次失败带进下一轮的假设。这是一个玩具问题。</figcaption></figure>
       
     </div>
   </article>
@@ -956,7 +956,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
     <article id="R3">
       <p class="claim-id">R3</p>
       <h3>RSI 不是无人系统。</h3>
-      <div class="claim-fig"><div class="grain" data-g="ripple" style="--ar:1.5;--arm:1.9" role="img" aria-label="一片整齐的 agent。人在中间碰一次，波纹传到每一个。"><canvas></canvas></div></div>
+      <div class="claim-fig"><div class="grain" data-g="ripple" style="--ar:1.5;--arm:1.9" role="img" aria-label="一片整齐的 agent。人在中间碰一次，波纹传到每一个。"><canvas></canvas><span class="lb lb-l s on" style="left:0%;top:5.5%">圆点：人裁决一次</span></div></div>
       <p class="claim-line">放大倍数来自沉淀，不来自人判断得更多。</p>
       <details class="more"><summary>完整的解释</summary><div>
       <p>人判断取舍。机器和 agent 准备证据。token 比人的注意力便宜得多：并行度随 token 增长，人的判断次数不能同比增长。所以放大倍数来自沉淀，不来自人判断得更多。</p>
@@ -1594,20 +1594,17 @@ g.say(hot ? `这份配置：改了 ${hot.d} 处，试过 ${num(hot.n)} 次，平
 } };
 };
 S.spiral = (g) => {
-const { w, h } = g, cx = w / 2, cy = h * 0.5, R0 = min(w * 0.34, h * 0.4), r = rng(9), N = 10, err = [];
+const { w, h } = g, cx = w / 2, cy = h * 0.5, R0 = min(w * 0.32, h * 0.4), r = rng(9), N = 10, err = [];
 const goal = [0.63, 0.37], tried = []; let best = 1;
 for (let i = 0; i < N; i++) { let p, k = 0; do { const b = tried.filter((q) => q.ok).pop(); p = b ? [b.p[0] + gauss(r) * best * 0.62, b.p[1] + gauss(r) * best * 0.62] : [r(), r()]; k++; } while (k < 60 && tried.some((q) => !q.ok && hypot(q.p[0] - p[0], q.p[1] - p[1]) < best * 0.26)); const e = hypot(p[0] - goal[0], p[1] - goal[1]); const ok = e < best * 0.97; if (ok) best = e; tried.push({ p, ok }); err.push(best); }
 const rad = (s) => { const i = clamp(s, 0, N), a = (k) => R0 * (0.2 + 0.8 * (1 - k / N) ** 1.05); return a(i); };
 const at = (s, e = 0) => { const a = s * TAU - PI / 2, q = rad(s) + e; return [cx + cos(a) * q * 1.12, cy + sin(a) * q]; };
-const dust = range(w < 420 ? 4200 : 9000, () => [N * (1 - sqrt(1 - r() * 0.94)), gauss(r), r()]).sort((a, b) => a[0] - b[0]);
+const dust = range(w < 420 ? 4200 : 9000, () => [N * min(0.9999, r() < 1 / 3 ? r() : 1 - sqrt(1 - r())), gauss(r), r()]).sort((a, b) => a[0] - b[0]);
 return { still: 15.5, draw(t) {
 const D = 21, head = min(N, ((t % D) / 15) * N), gap = R0 * 0.8 / N;
-dust.forEach(([s, e, k]) => { if (s > head) return; const near = ss(1.2, 0, head - s), [x, y] = at(s, e * gap * 0.13); g.pen(g.ink, 0.42 + 0.4 * k + 0.2 * near); g.d(x, y, 1 + 0.6 * near + k * 0.4); });
-for (let i = 1; i < N; i++) { // 失败的实验在后面的假设里回放
-if (i > head) break;
-const top = at(i);
-tried.forEach((q, j) => { if (q.ok || j + 0.5 > i - 0.4 || i - j > 3) return; const f = at(j + 0.5), a = ss(0, 0.35, head - i); g.pen(g.blue, 0.6 + 0.4 * ss(1, 0, head - i)); const m = ((u) => { const out = R0 * (0.42 + 0.3 * (i - j)); return [bez(f[0], f[0] - out, top[0] - out, top[0], u), bez(f[1], mix(f[1], cy, 0.25), mix(top[1], cy, 0.25), top[1], u)]; }); g.fil(m, 0.9, 30, a); });
-}
+const lost = (s) => s % 1 >= 0.5 && s < N && !tried[floor(s)].ok;
+dust.forEach(([s, e, k]) => { if (s > head) return; const near = ss(1.2, 0, head - s), [x, y] = at(s, e * gap * 0.13), m = lost(s); g.pen(m ? g.blue : g.ink, m ? 0.75 + 0.25 * k : 0.42 + 0.4 * k + 0.2 * near); g.d(x, y, 1 + 0.6 * near + k * 0.4 + (m ? 0.35 : 0)); });
+tried.forEach((q, j) => { if (q.ok || j + 1 > head) return; g.pen(g.blue); range(3, (n) => { const [x, y] = at(j + 0.5 + 0.5 * mod(t * 0.16 + n / 3 + hash(j, 4), 1)); g.c(x, y, 1.9); }); });
 tried.forEach((q, j) => { if (j + 0.5 > head) return; const [x, y] = at(j + 0.5); g.pen(g.bg); g.c(x, y, 4.6); g.pen(g.red); q.ok ? g.c(x, y, 2.9) : g.o(x, y, 2.8, 0.8); });
 range(ceil(min(N - 0.01, head)), (j) => { const [x, y] = at(j); g.pen(g.bg); g.c(x, y, 3.8); g.pen(g.ink); g.c(x, y, 2.2); });
 const [x, y] = at(head); g.pen(g.ink); g.c(x, y, 4.2);
