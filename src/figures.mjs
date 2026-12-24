@@ -138,7 +138,7 @@ export function orbit(tl) {
   [0.36, ...ORBIT_RINGS.map((q) => q.r)].forEach((r) => b.push(ring(r, 'o-ring')));
   for (let yr = ORBIT_T0; yr <= 2027; yr++) b.push(path([P(0.36, ang(yr)), P(1.045, ang(yr))], 'o-spoke'));
 
-  // 外圈：工作经历是粗线，奖项是菱形
+  // 外圈：工作经历是断开的弧线，奖项是菱形
   tl.items.filter((it) => it.lane === 'work' && it.kind === 'bar')
     .forEach((it) => b.push(path(arc(1.0, itemSpan(it)[0] + 0.02, it.open ? ORBIT_NOW : itemSpan(it)[1] - 0.02), 'o-work')));
   const byYear = {};

@@ -22,6 +22,11 @@ const noise = (x, y) => {
   return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v);
 };
 const bez = (a, b, c, d, k) => { const m = 1 - k; return m * m * m * a + 3 * m * m * k * b + 3 * m * k * k * c + k * k * k * d; };
+// 一根丝：两头垂直，中间向 waist 收拢，轻轻地摆。返回 s → 点。
+const strand = (a, b, id = 0, waist = b[0], sway = 6, t = 0) => {
+  const o = (hash(id, 1) - 0.5) * sway + sin(t * 0.7 + id * 1.7) * sway * 0.22, p = (hash(id, 2) - 0.5) * sway - sin(t * 0.55 + id * 2.3) * sway * 0.22, d = b[1] - a[1];
+  return (s) => [bez(a[0], a[0] + o, mix(b[0], waist, 0.45) + p, b[0], s), bez(a[1], a[1] + d * 0.42, b[1] - d * 0.38, b[1], s)];
+};
 const num = (n) => n.toLocaleString('en-US');
 
 const S = {}; // 场景：S[名字] = (g, 选项) => ({ draw(t), still, hover?, leave? })
@@ -44,6 +49,20 @@ function makeG(el) {
   g.c = (px, py, r) => { x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); };
   g.o = (px, py, r, lw = 1.2) => { x.lineWidth = lw; x.beginPath(); x.arc(px, py, r, 0, TAU); x.stroke(); };
   g.ln = (a, lw = 1) => { x.lineWidth = lw; x.beginPath(); a.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke(); };
+  // 丝：两头细，中间稍粗。连接用它，不用直线。
+  g.fil = (f, lw = 0.7, n = 30, s1 = 1) => {
+    const k = g.x, p = range(n + 1, (i) => f((i / n) * s1)), e = [];
+    p.forEach((q, i) => { const a = p[max(0, i - 1)], b = p[min(n, i + 1)], m = hypot(b[0] - a[0], b[1] - a[1]) || 1, r = (lw / 2) * (0.35 + 0.65 * sin((i / n) * PI)); e.push([(-(b[1] - a[1]) / m) * r, ((b[0] - a[0]) / m) * r]); });
+    k.beginPath(); p.forEach((q, i) => (i ? k.lineTo(q[0] + e[i][0], q[1] + e[i][1]) : k.moveTo(q[0] + e[i][0], q[1] + e[i][1])));
+    for (let i = n; i >= 0; i--) k.lineTo(p[i][0] - e[i][0], p[i][1] - e[i][1]);
+    k.fill();
+  };
+  // 刻度：一排细颗粒，离 c 越远越淡。量东西用它。
+  g.hair = (a, b, { c = null, al = 0.9, gap = 3, s = 1, far = 0.25 } = {}) => {
+    const L = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, round(L / gap)), q = g.x.globalAlpha;
+    for (let i = 0; i <= n; i++) { const x = mix(a[0], b[0], i / n), y = mix(a[1], b[1], i / n), f = c ? clamp(1 - hypot(x - c[0], y - c[1]) / (L * 0.6)) : 1; g.x.globalAlpha = al * mix(far, 1, f); g.d(x, y, s); }
+    g.x.globalAlpha = q;
+  };
   // 不变的部分画一次，存在一张离屏的画布上
   g.layer = (fn) => {
     const c = document.createElement('canvas');
@@ -51,7 +70,7 @@ function makeG(el) {
     const keep = g.x, lx = c.getContext('2d');
     lx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0);
     swap(lx); fn(); swap(keep);
-    return () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(c, 0, 0); x.restore(); };
+    return (al = 1) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = al; x.drawImage(c, 0, 0); x.restore(); };
   };
   const base = { pen: g.pen, d: g.d, c: g.c, o: g.o, ln: g.ln };
   function swap(k) {

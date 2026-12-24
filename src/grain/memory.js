@@ -10,8 +10,8 @@ S.flow = (g, { kind }) => {
   const pipe = () => wall.forEach(([x, y, s, k]) => { g.pen(g.acc, 0.95 - 0.6 * k); if (cy + s * y > 0 && cy + s * y < h) g.d(x, cy + s * y, 1.25); });
   const lane = half * 0.72;
   const through = (x0, y0, x1, y1, v, s) => { // 从起点收进通道，再走到终点
-    const x = mix(x0, x1, s), a = max(x0, E0 - w * 0.05), b = min(x1, E1 + w * 0.05);
-    return [x, x < A ? mix(y0, cy + v * lane, ss(a, A, x)) : x > B ? mix(cy + v * lane, y1, ss(B, b, x)) : cy + v * lane];
+    const x = mix(x0, x1, s), a = mix(x0, max(x0, E0 - w * 0.05), 0.3), b = mix(x1, min(x1, E1 + w * 0.05), 0.3); // 一出发就开始转弯，不走直线
+    return [x, x < A ? mix(y0, cy + v * lane, ss(a, A, x)) : x > B ? mix(cy + v * lane, y1, ss(B, b, x)) : cy + lane * cos(Math.acos(clamp(v, -1, 1)) + TAU * ss(A, B, x))]; // 在通道里拧成一股
   };
   if (kind !== 'agt') {
     // 「很多」的一侧是整齐的点阵：账本里的事件，或者之后的每一次决策
@@ -20,7 +20,7 @@ S.flow = (g, { kind }) => {
     const chosen = many.filter((m) => m[3] < (mem ? 0.13 : 0.3)), path = (m, s) => (mem ? through(m[0], m[1], dotX, cy, m[2], s) : through(dotX, cy, m[0], m[1], m[2], s));
     const bg = g.layer(() => {
       many.forEach(([x, y]) => { g.pen(mem ? g.ink : g.acc, mem ? 0.5 : 0.36); g.d(x, y, mem ? 1.8 : 2); });
-      g.pen(g.acc, 0.1); chosen.forEach((m, i) => i % (mem ? 1 : 3) || g.ln(range(50, (j) => path(m, j / 49)), 0.7));
+      g.pen(g.acc, 0.16); chosen.forEach((m, i) => i % (mem ? 2 : 4) || g.ln(range(70, (j) => path(m, j / 69)), 0.4));
       pipe();
     });
     return { still: 9, draw(t) {
@@ -30,23 +30,22 @@ S.flow = (g, { kind }) => {
         if (mem) { g.pen(g.acc, 0.9); g.d(m[0], m[1], 3.2); } else { const f = ss(0.55, 0, s); g.pen(g.acc, 0.4 + 0.6 * f); g.d(m[0], m[1], 2 + 3 * f); }
         g.pen(g.acc); g.d(x, y, 2 + m[3] * 1.5);
       });
-      g.pen(mem ? g.acc : g.ink); g.c(dotX, cy, 8);
+      g.pen(mem ? g.acc : g.ink); g.c(dotX, cy, 5.5);
     } };
   }
   // 智能体：八个实验，失败的是空心。结果进通道，得到下一个假设，再回到实验。
   const R = min(h * 0.115, w * 0.033), exps = range(8, (i) => ({ x: w * (0.055 + 0.072 * (i % 4) + (i > 3 ? 0.03 : 0)), y: cy + (i > 3 ? 1 : -1) * h * 0.155, bad: [1, 2, 4, 7].includes(i) }));
-  const end = w * 0.93, low = h * 0.93, c0 = min(h * 0.24, w * 0.07), left = w * 0.17;
+  const end = w * 0.93, low = h * 0.93, left = w * 0.13;
   const blob = range(floor(2600 * q), (i) => { const e = exps[i % 8], a = r() * TAU, k = e.bad ? 0.84 + r() * 0.16 : sqrt(r()); return [e.x + cos(a) * k * R, e.y + sin(a) * k * R, r()]; });
   // 回到实验的路：先向下，再向左，再向上
-  const loop = []; for (let y = cy + 10; y < low - c0; y += 2) loop.push([end, y]); for (let k = 0; k <= 1; k += 0.05) loop.push([end - c0 * (1 - cos(k * PI / 2)), low - c0 + c0 * sin(k * PI / 2)]);
-  for (let x = end - c0; x > left + c0; x -= 2) loop.push([x, low]); for (let k = 0; k <= 1; k += 0.05) loop.push([left + c0 - c0 * sin(k * PI / 2), low - c0 * (1 - cos(k * PI / 2)) * 0.6]);
+  const mid = (end + left) / 2, loop = range(401, (i) => { const a = (i / 400) * PI * 0.86, c = cos(a); return [mid + (end - mid) * (c < 0 ? -1 : 1) * abs(c) ** 0.72, cy + 8 + (low - cy - 8) * sin(a) ** 0.62]; });
   const back = (s) => loop[floor(s * (loop.length - 1))];
-  const bg = g.layer(() => { g.pen(g.ink, 0.8); blob.forEach(([x, y, k]) => g.d(x, y, 1 + k * 0.7)); pipe(); g.pen(g.ink, 0.12); exps.forEach((e, i) => range(7, (j) => g.ln(range(50, (m) => through(e.x + R, e.y, end, cy, (i + j / 7) / 4 - 1, m / 49)), 0.7))); g.pen(g.ink, 0.25); g.ln(loop, 0.8); });
+  const bg = g.layer(() => { g.pen(g.ink, 0.8); blob.forEach(([x, y, k]) => g.d(x, y, 1 + k * 0.7)); pipe(); g.pen(g.ink, 0.3); exps.forEach((e, i) => range(2, (j) => g.ln(range(70, (m) => through(e.x + R * 0.9, e.y + (j - 0.5) * R * 0.8, end, cy, (i + j / 2) / 4 - 0.95, m / 69)), 0.35))); g.pen(g.ink, 0.28); g.ln(loop, 0.45); });
   return { still: 9, draw(t) {
     bg();
-    for (let i = 0; i < 520 * q; i++) { const e = exps[i % 8], s = mod(t * 0.1 + hash(i, 5), 1), [x, y] = through(e.x + R, e.y, end, cy, hash(i, 9) * 2 - 1, s); g.pen(g.ink, 0.9); g.d(x, y, e.bad ? 1.4 : 2.4); }
+    for (let i = 0; i < 520 * q; i++) { const e = exps[i % 8], s = mod(t * 0.1 + hash(i, 5), 1), [x, y] = through(e.x + R * 0.9, e.y + (hash(i, 12) - 0.5) * R * 1.3, end, cy, hash(i, 9) * 2 - 1, s); g.pen(g.ink, 0.9); g.d(x, y, e.bad ? 1.4 : 2.4); }
     for (let i = 0; i < 260 * q; i++) { const s = mod(t * 0.07 + hash(i, 6), 1), [x, y] = back(s); g.pen(g.ink, 0.85); g.d(x + (hash(i, 7) - 0.5) * 4, y + (hash(i, 8) - 0.5) * 4, 1.8); }
-    g.pen(g.ink); g.c(end, cy, 8);
+    g.pen(g.ink); g.c(end, cy, 5.5);
   } };
 };
 
@@ -55,7 +54,7 @@ S.planes = (g, { miss = -1, mini = false }) => {
   const { w, h } = g, r = rng(5), cols = mini ? 21 : w < 420 ? 40 : 56, N = mini ? 210 : cols * (w < 420 ? 12 : 14) + 5, T = 6; // 账本的最后一行留着空位，给新写入的事件
   const pw = w * (mini ? 0.66 : 0.45), sk = w * (mini ? 0.28 : 0.15), x0 = w * (mini ? 0.03 : 0.05), pd = h * (mini ? 0.2 : 0.17);
   const top = mini ? [0.06, 0.39, 0.74] : [0.155, 0.43, 0.76];
-  const at = (L, u, v) => [x0 + u * pw + (1 - v) * sk, h * top[L] + v * pd];
+  const at = (L, u, v) => [x0 + u * pw + (1 - v) * sk, h * top[L] + v * pd + h * (mini ? 0.016 : 0.011) * sin(u * 4.4 + L * 2.1 + v * 1.5)]; // 三张软的薄片，不是硬板
   const slot = (i) => at(2, 0.02 + ((i % cols) + 0.5) / cols * 0.96, 0.05 + (floor(i / cols) + 0.5) / ceil(N / cols) * 0.9);
   const ev = range(N, (i) => {
     const tp = floor(r() * T), k = i / N, view = i % 3;
@@ -65,26 +64,27 @@ S.planes = (g, { miss = -1, mini = false }) => {
     else { const a = (tp / T) * TAU, b = r() < 0.5 ? ((tp + 1) / T) * TAU : ((tp + 3) / T) * TAU, m = r() ** 1.7; u = 0.84 + 0.115 * mix(cos(a), cos(b), m); v = 0.5 + 0.4 * mix(sin(a), sin(b), m); } // 图谱：落在连线上
     return { tp, view, L: slot(i), V: at(1, clamp(u, 0.02, 0.98), clamp(v, 0.04, 0.96)), P: [r(), r()] };
   });
-  const quad = (L) => [at(L, 0, 0), at(L, 1, 0), at(L, 1, 1), at(L, 0, 1), at(L, 0, 0)];
+  const side = range(21, (i) => i / 20), quad = (L) => [...side.map((s) => at(L, s, 0)), ...side.map((s) => at(L, 1, s)), ...side.map((s) => at(L, 1 - s, 1)), ...side.map((s) => at(L, 0, 1 - s))];
+  const mean = range(18, (k) => { const m = ev.filter((e) => e.view * 6 + e.tp === k); return m.reduce((s, e) => s + e.V[0], 0) / (m.length || 1); }), waist = (e) => mean[e.view * 6 + e.tp]; // 同一件事的丝收成一束
   const hole = at(0, 0.5, 0.5), rx = w * (mini ? 0.075 : 0.05), dec = [hole[0], h * 0.045];
   const z = mini ? 0.8 : 1;
   const bg = g.layer(() => {
-    if (miss !== 1 && miss !== 2) { g.pen(g.ink, mini ? 0.14 : 0.1); ev.forEach((e) => g.ln([e.V, e.L], 0.6)); }
-    if (miss === 1) { g.pen(g.ink, 0.13); ev.forEach((e, i) => i % 2 && g.ln([e.L, [hole[0] + (e.P[0] - 0.5) * pw * 0.9, hole[1] + pd * 0.4]], 0.6)); }
-    if (miss === 2) { g.pen(g.acc, 0.2); ev.forEach((e, i) => i % 2 && g.ln([e.V, [e.V[0] + (e.P[0] - 0.5) * 8, e.V[1] + h * (0.1 + 0.16 * e.P[1])]], 0.6)); }
+    if (miss !== 1 && miss !== 2) { g.pen(g.ink, mini ? 0.2 : 0.17); ev.forEach((e, i) => { const f = strand(e.V, e.L, i, waist(e), mini ? 3 : 10); g.ln(range(22, (j) => f(j / 21)), 0.35); }); }
+    if (miss === 1) { g.pen(g.ink, 0.2); ev.forEach((e, i) => { if (i % 2) return; const f = strand([hole[0] + (e.P[0] - 0.5) * pw * 0.9, hole[1] + pd * 0.4], e.L, i, e.L[0], 4); g.ln(range(22, (j) => f(j / 21)), 0.35); }); }
+    if (miss === 2) { g.pen(g.acc, 0.3); ev.forEach((e, i) => { if (i % 2) return; const f = strand(e.V, [e.V[0] + (e.P[0] - 0.5) * 12, e.V[1] + h * (0.1 + 0.16 * e.P[1])], i, e.V[0], 6); g.ln(range(14, (j) => f(j / 13)), 0.35); }); }
     [2, 1, 0].forEach((L) => {
-      if (L === [2, 1, 0][miss]) { g.pen(g.ink3, 0.7); g.x.setLineDash([2, 3]); g.ln(quad(L), 1); g.x.setLineDash([]); return; }
+      if (L === [2, 1, 0][miss]) { g.pen(g.ink3, 0.8); g.x.setLineDash([1.2, 3]); g.ln(quad(L), 0.7); g.x.setLineDash([]); return; }
       g.pen(g.bg, 0.78); g.x.beginPath(); quad(L).forEach((p, i) => (i ? g.x.lineTo(...p) : g.x.moveTo(...p))); g.x.fill();
-      g.pen(L === 2 ? g.ink : g.acc, 0.9); g.ln([at(L, 0, 1), at(L, 1, 1)], 1.6 * z); g.pen(L === 2 ? g.ink : g.acc, 0.35); g.ln(quad(L), 0.8);
+      g.pen(L === 2 ? g.ink : g.acc, 0.7); g.ln(side.map((s) => at(L, s, 1)), 0.7 * z); g.pen(L === 2 ? g.ink : g.acc, 0.3); g.ln(quad(L), 0.45);
       if (L === 2) ev.forEach((e, i) => { g.pen(g.ink, 0.35 + 0.5 * (i / N)); g.d(e.L[0], e.L[1], 1.7 * z); });
       if (L === 1) ev.forEach((e) => { g.pen(g.acc, 0.75); g.d(e.V[0], e.V[1], 1.7 * z); });
       if (L === 0) { // 策略：一片筛子，只留一个口
         for (let i = 0; i < (mini ? 700 : 2600); i++) { const u = r(), v = r(), [x, y] = at(0, u, v), k = hypot((x - hole[0]) / rx, (y - hole[1]) / (rx * 0.42)); if (k > 1.06 && r() < 0.25 + 1.6 / (k * k)) { g.pen(g.acc, 0.7); g.d(x, y, 1.15 * z); } }
-        g.pen(g.acc); g.x.lineWidth = 1.3 * z; g.x.beginPath(); g.x.ellipse(hole[0], hole[1], rx, rx * 0.42, 0, 0, TAU); g.x.stroke();
+        g.pen(g.acc, 0.85); g.x.lineWidth = 0.7 * z; g.x.beginPath(); g.x.ellipse(hole[0], hole[1], rx, rx * 0.42, 0, 0, TAU); g.x.stroke();
       }
     });
   });
-  if (mini) return { still: 0, quiet: true, draw: bg };
+  if (mini) return { still: 0, quiet: true, draw: () => bg() };
   let held = null;
   const pick = (tp) => [0, 1, 2].flatMap((v) => ev.filter((e) => e.tp === tp && e.view === v).slice(-13).filter((_, i) => i % 2 === 0));
   const sets = range(T, pick), D = 5.2;
@@ -95,18 +95,21 @@ S.planes = (g, { miss = -1, mini = false }) => {
     const n = floor(t / D), p = (t % D) / D, tp = held ?? (n * 5 + 2) % T, set = sets[tp], hold = held !== null;
     const down = hold ? 1 : ss(0.06, 0.32, p), up = hold ? 1 : ss(0.34, 0.6, p), off = hold ? 1 : 1 - ss(0.9, 1, p);
     set.forEach((e, i) => {
-      g.pen(g.acc, off); g.c(e.V[0], e.V[1], 3); g.pen(g.acc, 0.75 * off); g.ln([e.V, [mix(e.V[0], e.L[0], down), mix(e.V[1], e.L[1], down)]], 1);
-      if (down > 0.98) { g.pen(g.acc, off); g.c(e.L[0], e.L[1], 2.6); }
-      const hx = hole[0] + (i / set.length - 0.5) * rx * 1.1;
-      g.pen(g.acc, 0.6 * off); g.ln([e.V, [mix(e.V[0], hx, up), mix(e.V[1], hole[1], up)]], 1);
-      if (up > 0.98) { g.ln([[hx, hole[1]], [mix(hx, dec[0], 0.96), dec[1]]], 1); const s = mod(t * 0.55 + i / set.length, 1); g.pen(g.acc, off); g.d(mix(e.V[0], hx, s), mix(e.V[1], hole[1], s), 3); g.d(mix(hx, dec[0], s), mix(hole[1], dec[1], s), 2.6); }
+      const fall = strand(e.V, e.L, i + tp * 31, waist(e), 16, t); // 指回账本
+      g.pen(g.acc, 0.85 * off); g.fil(fall, 0.95, 30, down);
+      g.pen(g.acc, off); g.c(e.V[0], e.V[1], 1.9); if (down > 0.98) g.c(e.L[0], e.L[1], 1.9);
+      // 从视图向上，穿过策略的口，收成一点
+      const hx = hole[0] + (i / set.length - 0.5) * rx * 1.25, a = strand(e.V, [hx, hole[1]], i + tp * 17, hx, 12, t), top = 0.34;
+      const rise = (s) => (s < 1 - top ? a(s / (1 - top)) : ((k) => [mix(hx, dec[0], ss(0, 1, k) ** 0.8), mix(hole[1], dec[1], k)])((s - 1 + top) / top));
+      if (up > 0) { g.pen(g.acc, 0.7 * off); g.fil(rise, 0.8, 44, up); }
+      if (up > 0.98) { const s = mod(t * 0.3 + hash(i, tp), 1), q = rise(s); g.pen(g.acc, off); g.c(q[0], q[1], 1.5); }
     });
-    g.pen(g.acc); g.c(dec[0], dec[1], 7);
+    g.pen(g.acc); g.c(dec[0], dec[1], 5);
     const m = n % room, to = slot(N + m), wr = hold ? 0 : ss(0.64, 0.88, p);
     g.pen(g.acc); for (let i = 0; i < m; i++) g.d(...slot(N + i), 2.6); // 已经写进去的
-    g.pen(g.acc, 0.5); g.ln(range(50, (i) => back(to, i / 49)), 1.1); g.pen(g.bg); g.c(to[0], to[1], 3.4); g.pen(g.acc); wr >= 1 ? g.c(to[0], to[1], 3.4) : g.o(to[0], to[1], 3, 1.1);
-    if (wr > 0 && wr < 1) range(7, (i) => { const q = wr - i * 0.022; if (q > 0) { const [x, y] = back(to, q); g.pen(g.acc, 1 - i * 0.13); g.c(x, y, 3.8 - i * 0.4); } });
-    if (wr >= 1 && p < 0.99) { const e = clamp((p - 0.88) / 0.11); g.pen(g.acc, 1 - e); g.o(to[0], to[1], 4 + e * 12, 1.3); }
+    g.pen(g.acc, 0.7); g.fil((s) => back(to, s), 0.8, 50); g.pen(g.bg); g.c(to[0], to[1], 2.8); g.pen(g.acc); wr >= 1 ? g.c(to[0], to[1], 2.6) : g.o(to[0], to[1], 2.4, 0.7);
+    if (wr > 0 && wr < 1) range(7, (i) => { const q = wr - i * 0.022; if (q > 0) { const [x, y] = back(to, q); g.pen(g.acc, 1 - i * 0.13); g.c(x, y, 2.7 - i * 0.3); } });
+    if (wr >= 1 && p < 0.99) { const e = clamp((p - 0.88) / 0.11); g.pen(g.acc, 1 - e); g.o(to[0], to[1], 4 + e * 11, 0.7); }
   } };
 };
 
@@ -127,7 +130,7 @@ S.bitemp = (g, { l, t: tt, d0, d1 }) => {
   for (let y = T + st / 2; y < h; y += st) for (let x = L + st / 2; x < w; x += st) cells.push([x, y, asOf(iX(x), iY(y)), r()]);
   const bg = g.layer(() => {
     cells.forEach(([x, y, a, k]) => { g.pen([g.ink3, g.ink, g.acc][a], [0.4, 0.62 + 0.25 * k, 0.95][a]); g.d(x, y, [1, 1.7 + k * 0.7, st * 0.6][a]); });
-    g.pen(g.bg, 0.9); g.ln([[X(d0), Y(d0)], [X(d1), Y(d1)]], 5); g.pen(g.ink); g.ln([[X(d0), Y(d0)], [X(d1), Y(d1)]], 1.1); // 现在
+    g.pen(g.bg, 0.9); g.ln([[X(d0), Y(d0)], [X(d1), Y(d1)]], 5); g.pen(g.ink); g.hair([X(d0), Y(d0)], [X(d1), Y(d1)], { gap: 3, s: 1.1, al: 0.95 }); // 现在
   });
   const tour = [[DAY(3, 20), DAY(4, 14)], [DAY(4, 22), DAY(4, 30)], [DAY(4, 22), DAY(5, 28)], [DAY(3, 14), DAY(6, 8)], [DAY(6, 14), DAY(6, 14)]];
   let held = null;
@@ -136,8 +139,8 @@ S.bitemp = (g, { l, t: tt, d0, d1 }) => {
     const D = 3, n = floor(t / D), k = ss(0, 0.28, (t % D) / D), a = tour[(n + tour.length - 1) % tour.length], b = tour[n % tour.length];
     const [v, q] = held ?? [mix(a[0], b[0], k), mix(a[1], b[1], k)], c = asOf(v, q), x = X(v), y = Y(q);
     g.pen(g.bg, 0.85); g.ln([[x, T], [x, h]], 4); g.ln([[L, y], [w, y]], 4);
-    g.pen(g.ink, 0.9); g.ln([[x, T - 6], [x, h]], 1); g.ln([[L - 6, y], [w, y]], 1);
-    g.pen(g.bg); g.c(x, y, 11); g.pen(c === 2 ? g.acc : g.ink); c ? g.c(x, y, 7.5) : g.o(x, y, 7, 1.6);
+    g.pen(g.ink); g.hair([x, T - 6], [x, h], { c: [x, y], s: 1.2 }); g.hair([L - 6, y], [w, y], { c: [x, y], s: 1.2 });
+    g.pen(g.bg); g.c(x, y, 9); g.pen(c === 2 ? g.acc : g.ink); c ? g.c(x, y, 5.5) : g.o(x, y, 5.5, 0.9);
     g.say(`${dateOf(q)}问「${dateOf(v)}住哪？」 → ${CITY[c]}`);
   } };
 };
@@ -153,10 +156,10 @@ S.slice = (g, { rows, hot }) => {
   return { still: 2.4, hover(x) { held = clamp(x / w, 0.01, 0.99); }, leave() { held = null; }, draw(t) {
     bg();
     const u = held ?? 0.5 + 0.42 * sin(t * 0.33 + 0.4), x = u * w, y0 = hot[0] * rh, y1 = (hot[1] + 1) * rh, live = cand.filter((f) => f.a <= u && f.b >= u);
-    g.pen(g.acc); g.ln([[0, y0], [w, y0]], 1.2); g.ln([[0, y1], [w, y1]], 1.2);
-    live.forEach((f) => { g.pen(g.bg); g.x.fillRect(f.a * w, Y(f) - rh * 0.3, (f.b - f.a) * w, rh * 0.6); g.pen(g.acc); g.x.fillRect(f.a * w, Y(f) - rh * 0.27, (f.b - f.a) * w, rh * 0.54); });
-    g.pen(g.bg, 0.9); g.x.fillRect(x - 7, 0, 14, h); g.pen(g.ink); g.ln([[x, 0], [x, h]], 1.4);
-    facts.forEach((f) => { if (f.a <= u && f.b >= u) { g.pen(inBand(f) ? g.acc : g.ink); g.c(x, Y(f), inBand(f) ? 4.6 : 2.5); } });
+    g.pen(g.acc); g.hair([0, y0], [w, y0], { gap: 2.6 }); g.hair([0, y1], [w, y1], { gap: 2.6 });
+    live.forEach((f) => { g.pen(g.bg); g.x.fillRect(f.a * w, Y(f) - rh * 0.3, (f.b - f.a) * w, rh * 0.6); g.pen(g.acc); g.fil((s) => [mix(f.a, f.b, s) * w, Y(f)], rh * 0.24, 24); });
+    g.pen(g.bg, 0.9); g.x.fillRect(x - 5, 0, 10, h); g.pen(g.ink); g.hair([x, 0], [x, h], { gap: 2.6, s: 1.1 });
+    facts.forEach((f) => { if (f.a <= u && f.b >= u) { g.pen(inBand(f) ? g.acc : g.ink); g.c(x, Y(f), inBand(f) ? 3.4 : 1.9); } });
     g.say(`只按语义：召回 ${cand.length} 条，${cand.length - live.length} 条在这个时间不为真。先切时间：剩 ${live.length} 条，都为真。`);
   } };
 };
@@ -212,12 +215,12 @@ S.fade = (g, { text, k: ks, crop }) => {
     levels.forEach((L, i) => {
       const p = page(L, i);
       g.pen(g.acc, 1); for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) { const v = L.a[y * L.W + x]; if (v > 0.08) { g.x.globalAlpha = clamp(v * 1.5); g.x.fillRect(p.x0 + x * p.c, p.y0 + y * p.c, p.c, p.c); } }
-      g.pen(g.acc, 0.4); g.x.lineWidth = 1; g.x.strokeRect(p.x0 + 0.5, p.y0 + 0.5, p.s, p.s * asp);
+      g.pen(g.acc, 0.3); g.x.lineWidth = 0.6; g.x.strokeRect(p.x0 + 0.5, p.y0 + 0.5, p.s, p.s * asp);
       const zx = i * cw, z = zs / (win * L.W), cx = fx * L.W, cy = fy * L.H, half = (win * L.W) / 2;
-      g.pen(g.ink, 1); g.x.strokeRect(p.x0 + (fx - win / 2) * p.s, p.y0 + fy * p.s * asp - (win / 2) * p.s, win * p.s, win * p.s);
+      g.pen(g.ink, 0.9); g.x.lineWidth = 0.7; g.x.strokeRect(p.x0 + (fx - win / 2) * p.s, p.y0 + fy * p.s * asp - (win / 2) * p.s, win * p.s, win * p.s);
       g.x.save(); g.x.beginPath(); g.x.rect(zx, zoomY, zs, zs); g.x.clip(); g.pen(g.acc);
       for (let y = floor(cy - half) - 1; y <= cy + half + 1; y++) for (let x = floor(cx - half) - 1; x <= cx + half + 1; x++) { if (x < 0 || y < 0 || x >= L.W || y >= L.H) continue; const v = L.a[y * L.W + x]; if (v > 0.03) g.c(zx + (x + 0.5 - cx + half) * z, zoomY + (y + 0.5 - cy + half) * z, z * 0.56 * sqrt(v)); }
-      g.x.restore(); g.pen(g.ink, 1); g.x.lineWidth = 1; g.x.strokeRect(zx + 0.5, zoomY + 0.5, zs - 1, zs - 1);
+      g.x.restore(); g.pen(g.ink, 0.6); g.x.lineWidth = 0.6; g.x.strokeRect(zx + 0.5, zoomY + 0.5, zs - 1, zs - 1);
     });
   } };
 };

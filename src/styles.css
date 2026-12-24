@@ -246,15 +246,15 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .fig .acc { fill: var(--accent); }
 .fig text.inv { fill: var(--bg); }
 .fig .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
-.l { stroke: var(--ink); stroke-width: 1.25; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.l { stroke: var(--ink); stroke-width: .8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .l2 { stroke: var(--ink-3); stroke-width: 1; fill: none; stroke-linecap: round; }
-.la { stroke: var(--accent); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.la-b { stroke-width: 3.2; }
+.la { stroke: var(--accent); stroke-width: 1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.la-b { stroke-width: 1.4; }
 .hair { stroke: var(--line-2); stroke-width: 1; fill: none; }
 .fs { fill: var(--accent); }
 .fp { fill: var(--bg); }
-.sa { stroke: var(--accent); stroke-width: 1.4; }
-.s3 { stroke: var(--ink-3); stroke-width: 1; }
+.sa { stroke: var(--accent); stroke-width: .9; }
+.s3 { stroke: var(--ink-3); stroke-width: .8; }
 .fi { fill: var(--ink); }
 
 .in-1, .in-0 { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; fill: none; }
@@ -269,19 +269,19 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .o-ring { fill: none; stroke: var(--line); stroke-width: 1; }
 .o-spoke { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
 .o-core { fill: none; stroke: var(--line-2); stroke-width: 1; }
-.o-work { stroke: var(--ink); stroke-width: 2.6; fill: none; stroke-linecap: butt; }
-.o-award { fill: var(--bg); stroke: var(--ink); stroke-width: 1.3; }
+.o-work { stroke: var(--ink); stroke-width: 1.3; fill: none; stroke-linecap: butt; }
+.o-award { fill: var(--bg); stroke: var(--ink); stroke-width: .8; }
 .o-band, .o-base { display: none; }
 .o-fill { fill: transparent; }
-.o-top { stroke: var(--accent); stroke-width: 1.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.lane-agt .o-top, .lane-graph .o-top { stroke-width: 1.2; }
+.o-top { stroke: var(--accent); stroke-width: .8; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.lane-agt .o-top, .lane-graph .o-top { stroke-width: .7; }
 .fig-orbit .o-n { font-size: 10.5px; font-weight: 600; fill: var(--accent); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .fig-orbit .o-yr { font-size: 11px; fill: var(--ink-2); letter-spacing: .04em; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
-.o-pulse { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0; }
+.o-pulse { fill: none; stroke: var(--accent); stroke-width: .8; opacity: 0; }
 .o-hill, .legend li { transition: opacity .2s; }
 .hint { display: none; font-family: var(--sans); letter-spacing: 0; text-transform: none; margin-left: var(--s3); }
 @media (hover: hover) { .hint { display: inline; } }
-.o-nowline { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.o-nowline { stroke: var(--ink); stroke-width: .7; fill: none; }
 .o-now { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .fig-orbit .o-nowt { font: 600 12px var(--sans); fill: var(--ink); }
 .fig-orbit .o-lane { font: 600 12px var(--sans); fill: var(--accent); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
@@ -304,7 +304,7 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
 .status-line { font: 650 20px/1.6 var(--sans); }
 .status-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s16); row-gap: var(--s8); margin-top: var(--s4); }
 .status-base { display: flex; align-items: center; gap: var(--s4); font-size: 14.5px; }
-.status-base::before { content: ""; order: 1; flex: 1; border-top: 3px solid var(--ink); }
+.status-base::before { content: ""; order: 1; flex: 1; border-top: 1px solid var(--ink); }
 .status-base span { order: 2; color: var(--ink-2); }
 
 /* 标签：蓝点 = 记忆，红点 = RSI，墨点 = 智能体，空心点 = LLM × 图 */
@@ -465,8 +465,8 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   .fig-orbit .o-lane, .fig-orbit .o-c1 { display: none; }
   .fig-orbit .o-c2 { font-size: 38px; transform: translateY(-12px); }
   .fig-orbit .o-c3 { font-size: 16px; transform: translateY(-9px); }
-  .o-top { stroke-width: 3; }
-  .o-work { stroke-width: 4.5; }
+  .o-top, .lane-agt .o-top, .lane-graph .o-top { stroke-width: 1.5; }
+  .o-work { stroke-width: 2.4; }
 
   .scales-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); padding: var(--s6) 0; }
   .sc-name { display: flex; align-items: baseline; gap: var(--s3); }
@@ -526,3 +526,4 @@ h3 { font: 650 23px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: balance
   section:not(.hero) { padding: 24pt 0 12pt; }
   .claim, .small-claims article, .proj li, .posts li { break-inside: avoid; }
 }
+@media (max-width: 360px) { .decisions li { gap: var(--s2); font-size: 20px; } }

@@ -24,13 +24,13 @@ S.carpet = (g) => {
   return { still: 5.1, hover(x, y) { const a = floor(x / u), b = floor(y / u); held = a >= 0 && a < all && b >= 0 && b < all ? [raw(a), raw(b)] : null; }, leave() { held = null; }, draw(t) {
     g.x.imageSmoothingEnabled = !crisp; g.x.imageSmoothingQuality = 'high'; g.x.drawImage(c, 0, 0, W, H * u);
     const p = (t % 16) / 16, row = floor(p * side), sy = off(row) * u; // 脚本一行一行往下检查
-    if (!held) { g.pen(g.bg, 0.5); g.x.fillRect(0, sy, W, H * u - sy); g.pen(g.ink); g.x.fillRect(0, sy - 1, W, 2); }
+    if (!held) { g.pen(g.bg, 0.5); g.x.fillRect(0, sy, W, H * u - sy); g.pen(g.ink); g.x.fillRect(0, sy - 0.4, W, 0.8); }
     const [a, b] = held ?? [floor(mod(p * 5.3, 1) * side), row], e = cell(a, b), ax = off(a) * u, ay = off(b) * u;
     const lx = aside ? w - zs - 2 : clamp(ax + (ax > W / 2 ? -zs - 20 : 20), 2, w - zs - 2), ly = clamp(ay - zs / 2, 2, W - zs - 2);
-    g.pen(g.ink, 0.8); g.ln([[ax + 7 * u, ay], [lx, ly + zs / 2]], 1);
+    const jx = lx > ax ? ax + 7 * u : ax - 7 * u, kx = lx > ax ? lx : lx + zs; g.pen(g.ink, 0.9); g.fil((s) => [bez(jx, mix(jx, kx, 0.5), mix(jx, kx, 0.5), kx, s), bez(ay, ay, ly + zs * 0.5, ly + zs * 0.5, s)], 0.9, 24);
     g.pen(g.bg); g.x.fillRect(lx, ly, zs, zs);
     for (let j = -half; j <= half; j++) for (let i = -half; i <= half; i++) { const x = a + i, y = b + j; if (x < 0 || y < 0 || x >= side || y >= side) continue; g.pen(g.acc, isBad(cell(x, y)) ? 0.95 : 0.2); g.c(lx + (i + half + 0.5) * z, ly + (j + half + 0.5) * z, z * 0.4); }
-    g.pen(g.ink); g.x.lineWidth = 1.4; g.x.strokeRect(lx, ly, zs, zs); g.x.strokeRect(lx + half * z, ly + half * z, z, z); g.x.strokeRect(ax - half * u, ay - half * u, 13 * u, 13 * u);
+    g.pen(g.ink); g.x.lineWidth = 0.7; g.x.strokeRect(lx, ly, zs, zs); g.x.strokeRect(lx + half * z, ly + half * z, z, z); g.x.strokeRect(ax - half * u, ay - half * u, 13 * u, 13 * u);
     g.say(`甲：${mem(e.ky)}。乙：${mem(e.kx)}。绑定${['无', '甲', '乙', '甲和乙'][e.by + e.bx * 2]}${e.flag ? '，另有冲突' : ''}。→ ${isBad(e) ? '有未解的冲突' : '没有冲突'}`);
   } };
 };
@@ -55,7 +55,7 @@ S.strata = (g, { stops }) => {
       g.pen(col, al); g.d(px, py, size);
     }
     const y = h / 2, p = mod(t, 5) / 5; // 人只在最左端出手一次
-    g.pen(g.bg, 0.92); g.c(w * 0.028, y, 15); g.pen(g.ink); g.c(w * 0.028, y, 7); g.pen(g.ink, 1 - p); g.o(w * 0.028, y, 8 + p * 26, 1.4);
+    g.pen(g.bg, 0.92); g.c(w * 0.028, y, 12); g.pen(g.ink); g.c(w * 0.028, y, 5); g.pen(g.ink, 1 - p); g.o(w * 0.028, y, 6 + p * 26, 0.7);
   } };
 };
 
@@ -71,12 +71,12 @@ S.bank = (g, { cols, rows, cases }) => {
     bg(); const p = t % D, slit = (s, y1) => [mix(ax + 10, first[0], s), bez(cy, cy, cy, y1, s)];
     if (p < 2) range(90, (i) => { const s = p / 1.6 - hash(i, 1) * 0.5; if (s < 0) return; const ang = (hash(i, 2) - 0.5) * 1.5, y = cy - h * 0.2 + ang * 60, hit = min(s, 0.55) / 0.55, back = max(0, s - 0.55); g.pen(g.ink, 1 - back * 1.4); g.d(mix(ax, wx - 8, hit) - back * w * 0.17, mix(cy, y, hit) + (hash(i, 3) - 0.5) * 90 * back, 2); });
     if (p > 1.9 && p < 3.6) range(46, (i) => { const s = (p - 1.9) / 1.2 - i * 0.008; if (s > 0 && s < 1) { const q = slit(s, first[1]); g.pen(g.ink); g.d(q[0], q[1] + (hash(i, 1) - 0.5) * 4, 2.4); } });
-    hot.forEach((n, i) => { const [x, y] = at(n), seen = p > 3.1 + far[i] * 1.7, ok = p > 6.1 + hash(i, 4) * 0.5; g.pen(g.bg); g.c(x, y, rad + 1.4); if (!seen) { g.pen(g.ink, 0.42); g.c(x, y, rad * 0.72); return; } g.pen(g.acc); ok ? g.c(x, y, rad * 1.45) : g.o(x, y, rad * 1.2, 1.4); });
+    hot.forEach((n, i) => { const [x, y] = at(n), seen = p > 3.1 + far[i] * 1.7, ok = p > 6.1 + hash(i, 4) * 0.5; g.pen(g.bg); g.c(x, y, rad + 1.4); if (!seen) { g.pen(g.ink, 0.42); g.c(x, y, rad * 0.72); return; } g.pen(g.acc); ok ? g.c(x, y, rad * 1.35) : g.o(x, y, rad * 1.15, 0.8); });
     if (p > 5 && p < 7) hot.forEach((n, i) => { const s = clamp((p - 5 - hash(i, 2) * 0.4) / 1.1), [x, y] = at(n); if (s > 0 && s < 1) { g.pen(g.ink); g.d(bez(me[0], me[0], x, x, s), mix(me[1], y, s), 2.6); } });
     if (p > 7 && p < 10) hot.forEach((n, i) => { const s = clamp((p - 7 - hash(i, 5) * 0.7) / 1.7), [x, y] = at(n); if (s > 0 && s < 1) { g.pen(g.acc); g.c(bez(x, mix(x, wx, 0.6), wx + 30, ax, s), bez(y, y, cy, cy, clamp(s * 1.5)), 2.5); } });
-    g.pen(g.ink); g.c(ax, cy, 8.5); g.c(me[0], me[1], 6.5);
-    if (p > 5 && p < 5.8) { g.pen(g.ink, 1 - (p - 5) / 0.8); g.o(me[0], me[1], 7 + (p - 5) * 22, 1.4); }
-    if (p > 9.6) { g.pen(g.bg); g.c(ax, cy, 13); g.pen(g.acc); g.o(ax, cy, 10, 2.2); g.ln([[ax - 4, cy - 4], [ax + 4, cy + 4]], 2.2); g.ln([[ax + 4, cy - 4], [ax - 4, cy + 4]], 2.2); }
+    g.pen(g.ink); g.c(ax, cy, 5.5); g.c(me[0], me[1], 5);
+    if (p > 5 && p < 5.8) { g.pen(g.ink, 1 - (p - 5) / 0.8); g.o(me[0], me[1], 6 + (p - 5) * 22, 0.7); }
+    if (p > 9.6) { g.pen(g.bg); g.c(ax, cy, 12); g.pen(g.acc); g.o(ax, cy, 9, 0.9); g.ln([[ax - 3.4, cy - 3.4], [ax + 3.4, cy + 3.4]], 1.1); g.ln([[ax + 3.4, cy - 3.4], [ax - 3.4, cy + 3.4]], 1.1); }
     g.step(p < 3.1 ? 0 : p < 5 ? 1 : p < 7 ? 2 : p < 9.6 ? 3 : 4);
   } };
 };
@@ -89,7 +89,7 @@ S.ripple = (g) => {
   return { still: 1.5, hover(x, y, type) { if (type === 'pointerdown' || !at || hypot(at[0] - x, at[1] - y) > 60) { at = [x, y]; t0 = now; } }, leave() { at = null; t0 = now; }, draw(t) {
     now = t; const c = at ?? home, e = mod(t - t0, 5.2), R = e * w * 0.24;
     dots.forEach(([x, y]) => { const dx = x - c[0], dy = y - c[1], m = hypot(dx, dy), b = bell(m, R, 15), done = m < R; g.pen(done || b > 0.3 ? g.acc : g.ink3, done ? 1 - ss(4.4, 5.2, e) * 0.6 : 0.55); const k = (b * 5.5) / (m + 1); g.d(x + dx * k, y + dy * k, done ? 2.5 + b * 3 : 1.4 + b * 3); });
-    g.pen(g.bg); g.c(c[0], c[1], 11); g.pen(g.ink); g.c(c[0], c[1], 6.5);
+    g.pen(g.bg); g.c(c[0], c[1], 9); g.pen(g.ink); g.c(c[0], c[1], 5);
   } };
 };
 
@@ -105,13 +105,14 @@ S.target = (g) => {
     shots.forEach(([a, m, q]) => { g.pen(g.ink, 0.85); g.d(cl[0] + cos(a) * m * R * 0.9, cl[1] + sin(a) * m * R * 0.9, 1.5 + q * 0.6); });
     rings(c[1][0], c[1][1], 0.9, 0.95); // 右：靶子不动，箭一步一步靠拢
     shots.forEach(([a, m, q]) => { const s = mix(1, 0.27, k), ox = off[0] * (1 - k), oy = off[1] * (1 - k); g.pen(g.ink, 0.85); g.d(c[1][0] + ox + cos(a) * m * R * 0.9 * s, c[1][1] + oy + sin(a) * m * R * 0.9 * s, 1.5 + q * 0.6); });
-    g.pen(g.line); g.ln([[w / 2, h * 0.08], [w / 2, h * 0.95]], 1);
+    g.pen(g.ink3); g.hair([w / 2, h * 0.08], [w / 2, h * 0.95], { gap: 4, al: 0.6 });
   } };
 };
 
 /* ---------- R5 加一个，退一个：总数不变 ---------- */
 S.tube = (g) => {
   const { w, h } = g, n = 6, bw = w * 0.86 / n, x0 = w * 0.07, y0 = h * 0.2, bh = h * 0.6, dots = range(400, (i) => [hash(i, 1), hash(i, 2), hash(i, 3)]);
+  const wall = g.layer(() => { const W = bw * n, P = 2 * (W + bh), m = floor(P * 1.7); g.pen(g.ink, 0.85); for (let i = 0; i < m; i++) { const s = hash(i, 11) * P, o = hash(i, 12) ** 3 * 4; const [x, y] = s < W ? [s, -o] : s < W + bh ? [W + o, s - W] : s < 2 * W + bh ? [s - W - bh, bh + o] : [-o, s - 2 * W - bh]; g.d(x0 + x, y0 + y, 1); } });
   return { still: 1.2, draw(t) {
     const D = 3, k = floor(t / D), e = ss(0, 0.42, (t % D) / D);
     for (let i = -1; i <= n; i++) {
@@ -121,7 +122,7 @@ S.tube = (g) => {
       g.pen(fresh ? g.acc : g.ink, (fresh ? 1 : 0.8) * (i === 0 ? e : a));
       for (let j = 0; j < m; j++) { const q = dots[floor(hash(id, j) * 400)]; g.d(x + 4 + q[0] * (bw - 8), y0 + yy + 5 + hash(j, id) * (bh - 10), 1.2 + q[2] * 0.9); }
     }
-    g.pen(g.ink); g.x.lineWidth = 1.5; g.x.strokeRect(x0, y0, bw * n, bh);
+    wall();
   } };
 };
 
@@ -144,8 +145,8 @@ S.choice = (g, { k }) => {
       else if (k === 'retire') { const p = mod(t * 0.3, 1.25), e = clamp((p - q * 0.7) * 3); g.pen(g.acc, 1 - e); g.d(x + e * 5 * (q - 0.5), y + e * 9, 3.4 * (1 - e * 0.5)); }
       else { // 否决：流到墙就停；放行：穿过去
         const s = mod(c + t * 5 * (0.8 + 0.3 * hash(r, 3)), C), px = ox + s * a, wall = ox + mid * a;
-        if (k === 'veto') { if (c > mid) continue; g.pen(g.ink, 0.35 + 0.5 * (c / mid)); g.d(ox + c * a + (c < mid ? sin(t * 3 + q * 9) * 1.2 : 0), y, 2 + (c / mid) * 1.2); if (c === mid) { g.pen(g.acc); g.x.fillRect(wall + 1, 0, 4, h); } }
-        else { const open = r > 1 && r < Rr - 2; if (c === mid && !open) { g.pen(g.acc); g.x.fillRect(wall + 1, y - a / 2, 4, a + 0.5); } if (open) { g.pen(px > wall ? g.acc : g.ink, 0.9); g.d(px, y, 2.4); } }
+        if (k === 'veto') { if (c > mid) continue; g.pen(g.ink, 0.35 + 0.5 * (c / mid)); g.d(ox + c * a + (c < mid ? sin(t * 3 + q * 9) * 1.2 : 0), y, 2 + (c / mid) * 1.2); if (c === mid) { g.pen(g.acc); g.x.fillRect(wall + 2, 0, 1.6, h); } }
+        else { const open = r > 1 && r < Rr - 2; if (c === mid && !open) { g.pen(g.acc); g.x.fillRect(wall + 2, y - a / 2, 1.6, a + 0.5); } if (open) { g.pen(px > wall ? g.acc : g.ink, 0.9); g.d(px, y, 2.4); } }
       }
     }
   } };
@@ -163,11 +164,11 @@ S.read = (g, { pairs }) => {
     if (!pairs) { // 人：一次只能读一段
       const n = floor(t / 1.5) % all.length, p = all[n], e = (t % 1.5) / 1.5;
       for (let i = 0; i < n; i++) draw1(all[i], g.ink, 0.95, 2.3);
-      g.pen(g.bg); g.x.fillRect(p.x - 4, p.y - 4, pw + 8, ph + 8); draw1(p, g.ink, 0.95, 2.3); g.pen(g.ink); g.x.lineWidth = 1.5; g.x.strokeRect(p.x - 5, p.y - 5, pw + 10, ph + 10);
-      const q = floor(e * L); g.x.fillRect(p.x - 5, p.y + (q + 0.5) * (ph / L) + 2.5, pw + 10, 1.6);
+      g.pen(g.bg); g.x.fillRect(p.x - 4, p.y - 4, pw + 8, ph + 8); draw1(p, g.ink, 0.95, 2.3); g.pen(g.ink); g.x.lineWidth = 0.7; g.x.strokeRect(p.x - 5, p.y - 5, pw + 10, ph + 10);
+      const q = floor(e * L); g.x.fillRect(p.x - 5, p.y + (q + 0.5) * (ph / L) + 2.5, pw + 10, 0.7);
     } else { // 状态机：整列一起核对
       const p = mod(t, 6.5) / 5.4, x = p * w; all.forEach((q) => { if (q.x + pw < x) draw1(q, g.ink, 0.95, 2.3); });
-      if (x < w) { g.pen(g.acc); g.x.fillRect(x, 0, 2, h); }
+      if (x < w) { g.pen(g.acc); g.x.fillRect(x, 0, 0.9, h); }
     }
   } };
 };
