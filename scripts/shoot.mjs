@@ -69,7 +69,7 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844
   }
   if (name !== 'tablet') {
     await page.addStyleTag({ content: '.top{position:static!important}' }); // 分节截图时不让吸顶栏盖住内容
-    const ids = ['top', 'scales', 'memory', 'agents', 'rsi', 'path', 'oss', 'writing', 'background'];
+    const ids = ['top', 'memory', 'agents', 'rsi', 'path', 'oss', 'writing'];
     for (const id of ids) await page.locator('#' + id).screenshot({ path: `${out}/${name}-${scheme}-${id}.png` });
   }
   if (name === 'mobile') {

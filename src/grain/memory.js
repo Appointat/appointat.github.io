@@ -1,53 +1,5 @@
-/* ---------- 01 三个尺度：很多 → 一，循环，一 → 很多 ---------- */
-S.flow = (g, { kind }) => {
-  const { w, h } = g, r = rng(11), cy = kind === 'agt' ? h * 0.4 : h * 0.5, q = clamp(w / 900, 0.42, 1);
-  const A = w * 0.385, B = w * 0.615, half = clamp(h * 0.075, 6, 12), wide = kind === 'agt' ? h * 0.3 : h * 0.5, E0 = w * 0.29, E1 = w * 0.71;
-  // 管壁的形状：宽的一头连着「很多」，中间收成通道
-  const openL = kind !== 'rsi', openR = kind === 'rsi';
-  const wallY = (x) => half + (openL ? (wide - half) * ss(A, E0, x) : 0) + (openR ? (wide - half) * ss(B, E1, x) : 0);
-  const wall = range(floor(2600 * q), () => { const x = mix(openL ? E0 : A - w * 0.03, openR ? E1 : B + w * 0.03, r()), k = r() ** 2.2; return [x, wallY(x) + 1.5 + k * h * 0.15 * ss(E0 - 1, A, x) * ss(E1 + 1, B, x) ** 0.6 * (openR ? ss(A - w * 0.035, A + w * 0.05, x) : ss(B + w * 0.035, B - w * 0.05, x)), r() < 0.5 ? -1 : 1, k]; })
-    .filter(([x, , , k]) => r() < ss(E0 - 1, A - w * 0.02, x) * ss(E1 + 1, B + w * 0.02, x) * 1.15 - k * 0.25 || (x > A && x < B));
-  const pipe = () => wall.forEach(([x, y, s, k]) => { g.pen(g.acc, 0.95 - 0.6 * k); if (cy + s * y > 0 && cy + s * y < h) g.d(x, cy + s * y, 1.25); });
-  const lane = half * 0.72;
-  const through = (x0, y0, x1, y1, v, s) => { // 从起点收进通道，再走到终点
-    const x = mix(x0, x1, s), a = mix(x0, max(x0, E0 - w * 0.05), 0.3), b = mix(x1, min(x1, E1 + w * 0.05), 0.3); // 一出发就开始转弯，不走直线
-    return [x, x < A ? mix(y0, cy + v * lane, ss(a, A, x)) : x > B ? mix(cy + v * lane, y1, ss(B, b, x)) : cy + lane * cos(Math.acos(clamp(v, -1, 1)) + TAU * ss(A, B, x))]; // 在通道里拧成一股
-  };
-  if (kind !== 'agt') {
-    // 「很多」的一侧是整齐的点阵：账本里的事件，或者之后的每一次决策
-    const mem = kind === 'mem', a = w < 420 ? 5 : 6.6, R = floor(h / a), C = floor((w * 0.275) / a), dotX = mem ? w * 0.93 : w * 0.07, many = [];
-    for (let c = 0; c < C; c++) for (let k = 0; k < R; k++) many.push([mem ? a / 2 + c * a : w - a / 2 - c * a, (h - (R - 1) * a) / 2 + k * a, r() * 2 - 1, r()]);
-    const chosen = many.filter((m) => m[3] < (mem ? 0.13 : 0.3)), path = (m, s) => (mem ? through(m[0], m[1], dotX, cy, m[2], s) : through(dotX, cy, m[0], m[1], m[2], s));
-    const bg = g.layer(() => {
-      many.forEach(([x, y]) => { g.pen(mem ? g.ink : g.acc, mem ? 0.5 : 0.36); g.d(x, y, mem ? 1.8 : 2); });
-      g.pen(g.acc, 0.16); chosen.forEach((m, i) => i % (mem ? 2 : 4) || g.ln(range(70, (j) => path(m, j / 69)), 0.4));
-      pipe();
-    });
-    return { still: 9, draw(t) {
-      bg();
-      chosen.forEach((m, i) => {
-        const s = mod(t * 0.1 + hash(i, 3), 1), [x, y] = path(m, s);
-        if (mem) { g.pen(g.acc, 0.9); g.d(m[0], m[1], 3.2); } else { const f = ss(0.55, 0, s); g.pen(g.acc, 0.4 + 0.6 * f); g.d(m[0], m[1], 2 + 3 * f); }
-        g.pen(g.acc); g.d(x, y, 2 + m[3] * 1.5);
-      });
-      g.pen(mem ? g.acc : g.ink); g.c(dotX, cy, 5.5);
-    } };
-  }
-  // 智能体：八个实验，失败的是空心。结果进通道，得到下一个假设，再回到实验。
-  const R = min(h * 0.115, w * 0.033), exps = range(8, (i) => ({ x: w * (0.055 + 0.072 * (i % 4) + (i > 3 ? 0.03 : 0)), y: cy + (i > 3 ? 1 : -1) * h * 0.155, bad: [1, 2, 4, 7].includes(i) }));
-  const end = w * 0.93, low = h * 0.93, left = w * 0.13;
-  const blob = range(floor(2600 * q), (i) => { const e = exps[i % 8], a = r() * TAU, k = e.bad ? 0.84 + r() * 0.16 : sqrt(r()); return [e.x + cos(a) * k * R, e.y + sin(a) * k * R, r()]; });
-  // 回到实验的路：先向下，再向左，再向上
-  const mid = (end + left) / 2, loop = range(401, (i) => { const a = (i / 400) * PI * 0.86, c = cos(a); return [mid + (end - mid) * (c < 0 ? -1 : 1) * abs(c) ** 0.72, cy + 8 + (low - cy - 8) * sin(a) ** 0.62]; });
-  const back = (s) => loop[floor(s * (loop.length - 1))];
-  const bg = g.layer(() => { g.pen(g.ink, 0.8); blob.forEach(([x, y, k]) => g.d(x, y, 1 + k * 0.7)); pipe(); g.pen(g.ink, 0.3); exps.forEach((e, i) => range(2, (j) => g.ln(range(70, (m) => through(e.x + R * 0.9, e.y + (j - 0.5) * R * 0.8, end, cy, (i + j / 2) / 4 - 0.95, m / 69)), 0.35))); g.pen(g.ink, 0.28); g.ln(loop, 0.45); });
-  return { still: 9, draw(t) {
-    bg();
-    for (let i = 0; i < 520 * q; i++) { const e = exps[i % 8], s = mod(t * 0.1 + hash(i, 5), 1), [x, y] = through(e.x + R * 0.9, e.y + (hash(i, 12) - 0.5) * R * 1.3, end, cy, hash(i, 9) * 2 - 1, s); g.pen(g.ink, 0.9); g.d(x, y, e.bad ? 1.4 : 2.4); }
-    for (let i = 0; i < 260 * q; i++) { const s = mod(t * 0.07 + hash(i, 6), 1), [x, y] = back(s); g.pen(g.ink, 0.85); g.d(x + (hash(i, 7) - 0.5) * 4, y + (hash(i, 8) - 0.5) * 4, 1.8); }
-    g.pen(g.ink); g.c(end, cy, 5.5);
-  } };
-};
+
+
 
 /* ---------- M1 账本、视图、策略：同一批事件，三种排法，每一条都能指回账本 ---------- */
 S.planes = (g, { miss = -1, mini = false }) => {
@@ -219,7 +171,7 @@ S.fade = (g, { text, k: ks, crop }) => {
       const zx = i * cw, z = zs / (win * L.W), cx = fx * L.W, cy = fy * L.H, half = (win * L.W) / 2;
       g.pen(g.ink, 0.9); g.x.lineWidth = 0.7; g.x.strokeRect(p.x0 + (fx - win / 2) * p.s, p.y0 + fy * p.s * asp - (win / 2) * p.s, win * p.s, win * p.s);
       g.x.save(); g.x.beginPath(); g.x.rect(zx, zoomY, zs, zs); g.x.clip(); g.pen(g.acc);
-      for (let y = floor(cy - half) - 1; y <= cy + half + 1; y++) for (let x = floor(cx - half) - 1; x <= cx + half + 1; x++) { if (x < 0 || y < 0 || x >= L.W || y >= L.H) continue; const v = L.a[y * L.W + x]; if (v > 0.03) g.c(zx + (x + 0.5 - cx + half) * z, zoomY + (y + 0.5 - cy + half) * z, z * 0.56 * sqrt(v)); }
+      for (let y = floor(cy - half) - 1; y <= cy + half + 1; y++) for (let x = floor(cx - half) - 1; x <= cx + half + 1; x++) { if (x < 0 || y < 0 || x >= L.W || y >= L.H) continue; const v = L.a[y * L.W + x]; if (v > 0.03) g.c(zx + (x + 0.5 - cx + half) * z, zoomY + (y + 0.5 - cy + half) * z, max(0, z) * 0.56 * sqrt(v)); }
       g.x.restore(); g.pen(g.ink, 0.6); g.x.lineWidth = 0.6; g.x.strokeRect(zx + 0.5, zoomY + 0.5, zs - 1, zs - 1);
     });
   } };

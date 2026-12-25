@@ -97,7 +97,7 @@ S.ripple = (g) => {
 // 图越大，颗粒越多，疏密不变
 const more = (w, h) => clamp((w * h) / 45000, 1, 3.2);
 S.target = (g) => {
-  const { w, h } = g, R = min(w * 0.205, h * 0.38), c = [[w * 0.25, h * 0.52], [w * 0.75, h * 0.52]], n = round(210 * more(w, h));
+  const { w, h } = g, R = min(w * 0.205, h * 0.32), c = [[w * 0.25, h * 0.52], [w * 0.75, h * 0.52]], n = round(210 * more(w, h));
   const shots = range(n, (i) => [hash(i, 1) * TAU, sqrt(hash(i, 2)), hash(i, 3)]), off = [R * 0.5, -R * 0.42];
   const rings = (x, y, k, al) => range(4, (j) => { const q = (j + 1) / 4 * R * k, m = floor(q * TAU / 2.6); g.pen(g.acc, al); for (let i = 0; i < m; i++) g.d(x + cos((i / m) * TAU) * q, y + sin((i / m) * TAU) * q, j ? 1.3 : 1.9); });
   return { still: 5, draw(t) {

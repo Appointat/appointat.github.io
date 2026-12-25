@@ -53,31 +53,18 @@ export const hero = {
     ['agt', '智能体', '一项任务', '颗粒是一次次回答，圆心是下一轮的假设。'],
     ['rsi', 'RSI', '一个系统', '颗粒是一项项任务，圆心是留下来的规则。规则传回每一次回答。'],
   ],
-  keyNote: '细丝是被读到的经验，中间的圆圈是它们经过的通道。颗粒的数量是示意。',
+  keyNote: '细丝是被读到的经验，中间的圆圈是它们经过的通道。颗粒的数量是示意，图是本站的归纳。',
 };
 
 // 全页分两半：先是看法，再是做过的事。
-export const parts = [{ id: 'ideas', name: '看法' }, { id: 'work', name: '做过的事' }];
-
-export const scales = {
-  id: 'scales', num: '01', nav: '尺度',
-  title: '用三个尺度看同一个问题',
-  lede: '我的三组看法回答同一个问题：过去的经验，怎样通到下一次决策？答案在三个尺度上有相同的形状。',
-  cols: ['过去的经验', '通道', '下一次决策'],
-  rows: [
-    { theme: 'mem', name: '记忆', scale: '一次回答', href: '#memory',
-      cells: ['历史事件，记在账本里', '视图和策略：决定读什么、读多少', '当前这一步的决策'] },
-    { theme: 'agt', name: '智能体', scale: '一项任务', href: '#agents',
-      cells: ['上一轮实验的结果，失败的也算', 'judge 和 verifier 判定，再做归因', '下一轮的假设'] },
-    { theme: 'rsi', name: 'RSI', scale: '一个系统', href: '#rsi',
-      cells: ['人做的一次裁决', '机器门禁：机器会执行的规则', '之后所有 agent 的每一次决策'] },
-  ],
-  note: '记忆把很多历史收成一次决策。RSI 反过来，把一次裁决放大到很多次决策。点的数量是示意。智能体一行的空心圈是失败的实验。这张图是本站的归纳，不是原话，原话和出处在下面各节。',
-};
+export const parts = [
+  { id: 'ideas', name: '看法', q: '三组看法回答同一个问题：过去的经验，怎样通到下一次决策？' },
+  { id: 'work', name: '做过的事' },
+];
 
 // 时间线。只知道年份的条目画满整年。月份来自公开页面：文章发布日期、PR 与 commit 日期、仓库创建日期。
 export const timeline = {
-  id: 'path', num: '05', nav: '轨迹',
+  id: 'path', num: '04', nav: '轨迹',
   title: '按主题读 2022–2026 的轨迹',
   lede: '盘和时间线是同一份数据，编号相同。',
   hint: '指向时间线里的一条，盘上只亮这一项。',
@@ -109,7 +96,7 @@ export const timeline = {
     { lane: 'award', kind: 'chip', year: 2022, row: 1, label: '国家奖学金 · 校长奖学金', when: '2022' },
     { lane: 'award', kind: 'chip', year: 2024, row: 0, label: '蚂蚁集团开源先锋奖', when: '2024' },
     { lane: 'award', kind: 'chip', year: 2024, row: 1, label: '上海市优秀毕业生', when: '2024' },
-    { lane: 'award', kind: 'chip', year: 2026, row: 0, label: '蚂蚁集团 AI X-STAR', when: '2026' },
+    { lane: 'award', kind: 'chip', year: 2026, row: 0, label: '蚂蚁集团 AI X-STAR（AI 先锋奖）', when: '2026' },
 
     { lane: 'mem', kind: 'point', at: [2023, 3], row: 0, side: 'r', label: 'LeAgent · 带出处的 RAG 聊天机器人', when: '2023-03', long: 'LeAgent：带出处的 RAG 聊天机器人' },
     { lane: 'mem', kind: 'post', at: [2025, 10], row: 0, side: 'l', label: 'DeepSeek-OCR 与记忆系统', when: '2025-10', long: '文章：用 8500 字解析 DeepSeek OCR 与记忆系统' },
@@ -131,13 +118,13 @@ export const timeline = {
     { lane: 'rsi', kind: 'now', row: 0, label: 'RSI 系统：已初步建立' },
   ],
   axes: '横向是时间，纵向是主题，最右一列是现在。',
-  note: '实习和 Infra 工程师在 2025 年内交接，月份没有公开，图上画在年中。Chat2Graph 是图原生的智能体系统，它也属于「LLM × Graph」这条线。CAMEL-Scale 等较小的条目见「开源」一节。',
+  note: [['实习和 Infra 工程师在 2025 年内交接，月份没有公开，图上画在年中。Chat2Graph 是图原生的智能体系统，它也属于「LLM × Graph」这条线。CAMEL-Scale 等较小的条目见「开源」一节。MCM/ICM 2022 的特等奖（Outstanding Winner）见'], ['竞赛官网的获奖名单', L.mcm], ['。']],
 };
 
 // 三组看法。每条：statement 是原话的短句化；body 是解释；eg 是例子；src 是出处；fig 是图的名字。
 export const themes = [
   {
-    id: 'memory', theme: 'mem', num: '02', nav: '记忆',
+    id: 'memory', theme: 'mem', num: '01', nav: '记忆',
     title: '把记忆当作通道，而不是仓库',
     lede: '记忆的价值不在于存了多少历史。它在于历史能不能影响当前的决策。',
     // 版式由内容的关系决定：side = 一张主图配短文；top = 横向的过程。每条看法独占一行。
@@ -192,7 +179,7 @@ export const themes = [
     ],
   },
   {
-    id: 'agents', theme: 'agt', num: '03', nav: '智能体',
+    id: 'agents', theme: 'agt', num: '02', nav: '智能体',
     title: '少给智能体手写结构',
     lede: '分工要清楚，流程要少写。工作流应该由系统搜索和优化出来，而不是由人写成 SOP。',
     rows: [{ l: 'side', k: '分工要清楚', ids: ['A1', 'A2'] }, { l: 'side', k: '流程要少写', ids: ['A3', 'A4'] }],
@@ -242,7 +229,7 @@ export const themes = [
 ];
 
 export const rsi = {
-  id: 'rsi', theme: 'rsi', num: '04', nav: 'RSI',
+  id: 'rsi', theme: 'rsi', num: '03', nav: 'RSI',
   title: '让每一次裁决沉淀下来',
   lede: '模型的权重是固定的。能自我改进的是模型外围的工程系统：这一轮留下的规则、验证脚本和实验台账，改变下一轮的工作方式。',
   claims: [
@@ -254,9 +241,9 @@ export const rsi = {
         '我认为这是一切以智能为目标的系统可以 scaling 的充要条件。新增的算力能不能变成改进，取决于 verifier 能不能和生成一起规模化。',
       ],
       eg: '在阿福的记忆归属任务里，一条健康信息必须记到正确的人名下。单步判定的合法输入有 18.8 万种，自然语言规则写不全。所以我把规则改写成一台可执行的状态机，再用独立的脚本验证它。',
-      figs: [{ f: 'carpet', k: '全部合法输入，一颗是一种', ro: '188,364 种输入', cap: '一共 188,364 种，由本页按文章里的定义逐个算出。深色的 148,902 种至少有一处未解的身份冲突，占 79.1%。四块依次是：谁也没绑定、只绑定乙、只绑定甲、甲乙都绑定。状态机要全部做对，检查的脚本只要走一遍。' }],
+      figs: [{ f: 'carpet', k: '阿福的归属判定：全部合法输入', ro: '188,364 种输入', cap: '一颗是一种输入，一共 188,364 种，由本页按文章里的定义逐个算出。深色的 148,902 种至少有一处未解的身份冲突，占 79.1%。四块依次是：谁也没绑定、只绑定乙、只绑定甲、甲乙都绑定。状态机要全部做对，检查的脚本只要走一遍。' }],
       proofs: {
-        k: '一次版本验证的结果',
+        k: '阿福的状态机：一次版本验证',
         items: [
           { f: 'cover', n: '2,233,585', h: '次检查，穷举', s: '362 个覆盖项全部命中。一个点是一项。' },
           { f: 'mutants', n: '92 / 96', h: '处变异被抓住', s: '空心的 4 处被证明是等价变换。' },
@@ -276,9 +263,9 @@ export const rsi = {
       eg: '一次训练实验发现，题库里有一道题的答案标错了。训练 agent 不能改题，只能提交依据。独立的题库 agent 复核，又查出相邻的错误。经我确认，题库修订了 11 个用例里的 29 处答案。我们用新答案重新评分：新模型净多答对 5 道题，但归到错的人名下的题从 16 道增到 24 道。这个版本没有通过。',
       figs: [
         { f: 'strata', k: '规则怎样沉淀' },
-        { f: 'bank', k: '例子：一次修订', cap: '题库有近 700 道题，这里画 700 颗。亮起的是 29 处修订，分在 11 个用例里。位置是示意。',
+        { f: 'bank', k: '阿福的例子：一次修订', cap: '题库有近 700 道题，这里画 700 颗。亮起的是 29 处修订，分在 11 个用例里。位置是示意。',
           steps: ['训练 agent 发现一道错标的题。它不能改题，只能提交依据。', '题库 agent 复核，又查出相邻的错误。', '我确认。', '题库修订 11 个用例里的 29 处答案。', '用新答案重新评分：没有通过。'] },
-        { f: 'verdict', k: '例子：重评的结果' },
+        { f: 'verdict', k: '阿福的例子：重评的结果' },
       ],
       src: [['可规模化的 Verifier 是 RSI 的核心', L.verifier, '阿里技术']],
     },
@@ -313,7 +300,7 @@ export const rsi = {
   status: {
     k: '现状',
     line: '我们已经初步建立了 RSI 系统。变的是外围系统，编码 agent 的基座没有换。',
-    figs: [{ f: 'statusBefore', k: '起初' }, { f: 'statusAfter', k: '现在' }],
+    figs: [{ f: 'statusBefore', k: '起初', cap: '人逐条读对话，一次只能读一段。' }, { f: 'statusAfter', k: '现在', cap: '每一对只差一句话。用状态机标注，再逐题核对。' }],
     base: ['编码 agent 的基座', '没有换'],
     v: '我们已经初步建立了 RSI 系统。在文章记录的三个月里，编码 agent 的基座没有换，变的是外围系统。起初，人要逐条读对话，才能确认模型有没有混淆提问者和患者。现在，新开的 agent 能生成只差一句话的对照样本，用状态机标注，再逐题核对。上一轮确认的规则，变成了下一轮能独立执行的检查。未公开的技术细节保密。',
     links: [['文章：可规模化的 Verifier 是 RSI 的核心', L.verifier]],
@@ -321,7 +308,7 @@ export const rsi = {
 };
 
 export const projects = {
-  id: 'oss', num: '06', nav: '开源',
+  id: 'oss', num: '05', nav: '开源',
   title: '开源项目和角色',
   lede: '先看近一年的 GitHub 贡献，再看每个项目和我在里面的角色。',
   contrib: {
@@ -353,7 +340,7 @@ export const projects = {
 };
 
 export const writing = {
-  id: 'writing', num: '07', nav: '博客',
+  id: 'writing', num: '06', nav: '博客',
   title: '官方博客',
   sub: '公司内网榜一的文章，由官方公众号转载。',
   posts: [
@@ -371,23 +358,4 @@ export const writing = {
       more: '文章先解析 DeepSeek-OCR 的架构，再用思维实验讨论它对记忆和遗忘的启发。这是 OceanBase 的转载。' },
   ],
 };
-
-export const background = {
-  id: 'background', num: '08', nav: '背景',
-  title: '背景和奖项',
-  cols: [
-    { k: '背景', items: [
-      [['蚂蚁集团 LLM 算法工程师，2026-06 至今']], [['蚂蚁集团 Infra 工程师，2025 至 2026-06']], [['蚂蚁集团实习，2024–2025']], [['Synopsys/Ansys 算法实习，2023']],
-    ] },
-    { k: '奖项', items: [
-      [['蚂蚁集团 AI X-STAR（AI 先锋奖），2026']],
-      [['蚂蚁集团开源先锋奖，2024']],
-      [['上海市优秀毕业生，2024']],
-      [['美国大学生数学建模竞赛（MCM/ICM）2022', L.mcm], [' 特等奖 Outstanding Winner，前 0.16%']],
-      [['校长奖学金，2022']],
-      [['国家奖学金，2022']],
-    ] },
-  ],
-};
-
 export const themeNames = { mem: '记忆与检索', agt: '智能体', graph: 'LLM × Graph', rsi: 'RSI', work: '工作', award: '奖项' };

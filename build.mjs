@@ -51,25 +51,7 @@ const heroHtml = () => {
 
 // 两半的分界：名字，和这一半里的各节
 const partHtml = (p, secs) => `
-<div class="part" id="${p.id}"><p>${esc(p.name)}</p><ul>${secs.map((s) => `<li><a href="#${s.id}"><i>${s.num}</i>${esc(s.nav)}</a></li>`).join('')}</ul></div>`;
-
-const scalesHtml = () => {
-  const s = C.scales;
-  return `
-<section id="${s.id}">${secHead(s)}
-  <div class="scales">
-    ${s.rows.map((r) => `
-    <div class="scales-row t-${r.theme}">
-      <a class="sc-name" href="${r.href}"><b>${esc(r.name)}</b><i>${esc(r.scale)}</i></a>
-      <div class="sc-flow">
-        ${G.flow(r.theme)}
-        <div class="sc-cells">${r.cells.map((c, i) => `<p class="sc-cell sc-${i}"><em>${esc(s.cols[i])}</em>${esc(c)}</p>`).join('')}</div>
-      </div>
-    </div>`).join('')}
-  </div>
-  <p class="note">${esc(s.note)}</p>
-</section>`;
-};
+<div class="part" id="${p.id}"><p class="part-k">${esc(p.name)}</p>${p.q ? `<p class="part-q">${esc(p.q)}</p>` : ''}<ul>${secs.map((s) => `<li><a href="#${s.id}"><i>${s.num}</i>${esc(s.nav)}</a></li>`).join('')}</ul></div>`;
 
 const timelineHtml = () => {
   const tl = C.timeline;
@@ -97,7 +79,7 @@ const timelineHtml = () => {
   <div class="tl-desktop" aria-hidden="true">${F.timelineSvg(tl)}</div>
   <ol class="tl-mobile">${list}
   </ol>
-  <p class="note"><span class="tl-axes">${esc(tl.axes)}</span>${esc(tl.note)}</p>
+  <p class="note"><span class="tl-axes">${esc(tl.axes)}</span>${rich(tl.note)}</p>
 </section>`;
 };
 
@@ -144,6 +126,13 @@ const rsiHtml = () => {
   const r = C.rsi;
   return `
 <section id="${r.id}" class="theme t-${r.theme}">${secHead(r)}
+  <div class="status">
+    <div class="status-head"><p class="claim-id">${esc(r.status.k)}</p><p class="status-line">${esc(r.status.line)}</p></div>
+    <div class="status-figs">${r.status.figs.map((g) => `<figure class="claim-fig"><p class="fig-k"><b>${esc(g.k)}</b></p>${G[g.f]()}<figcaption>${esc(g.cap)}</figcaption></figure>`).join('')}</div>
+    <p class="status-base"><b>${esc(r.status.base[0])}</b><span>${esc(r.status.base[1])}</span></p>
+    ${moreHtml(r.status.v)}
+    <p class="src">出处：${r.status.links.map(([s, h]) => a(s, h)).join('；')}</p>
+  </div>
   ${rowsHtml([{ l: 'top', ids: ['R1'] }, { l: 'top', ids: ['R2'] }], r.claims)}
   <div class="small-claims">
     ${r.small.map((c) => `
@@ -158,13 +147,6 @@ const rsiHtml = () => {
   <div class="decisions">
     <p>${esc(r.decisions.lead)}</p>
     <ul>${r.decisions.items.map(([d, g]) => `<li>${G.choice(g)}<span>${esc(d)}</span></li>`).join('')}</ul>
-  </div>
-  <div class="status">
-    <div class="status-head"><p class="claim-id">${esc(r.status.k)}</p><p class="status-line">${esc(r.status.line)}</p></div>
-    <div class="status-figs">${r.status.figs.map((g) => `<figure class="claim-fig"><p class="fig-k"><b>${esc(g.k)}</b></p>${G[g.f]()}</figure>`).join('')}</div>
-    <p class="status-base"><b>${esc(r.status.base[0])}</b><span>${esc(r.status.base[1])}</span></p>
-    ${moreHtml(r.status.v)}
-    <p class="src">出处：${r.status.links.map(([s, h]) => a(s, h)).join('；')}</p>
   </div>
 </section>`;
 };
@@ -231,19 +213,9 @@ const writingHtml = () => {
 </section>`;
 };
 
-const backgroundHtml = () => {
-  const b = C.background;
-  return `
-<section id="${b.id}">${secHead(b)}
-  <div class="bg-cols">
-    ${b.cols.map((c) => `<div><h3>${esc(c.k)}</h3><ul>${c.items.map((i) => `<li>${rich(i)}</li>`).join('')}</ul></div>`).join('\n    ')}
-  </div>
-</section>`;
-};
-
 /* ---------- 页面 ---------- */
 
-const halves = [[C.scales, ...C.themes, C.rsi], [C.timeline, C.projects, C.writing, C.background]];
+const halves = [[...C.themes, C.rsi], [C.timeline, C.projects, C.writing]];
 const favicon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#111318"/><circle cx="12" cy="16" r="5" fill="#3d7bff"/><circle cx="21" cy="16" r="5" fill="#ff5a3a"/></svg>')}`;
 
 // 指向时间线里的一条，盘上只亮对应的隆起；指向隆起，时间线里只亮对应的一条。
@@ -288,14 +260,12 @@ ${hoverCss}
 <main id="main" class="wrap">
 ${heroHtml()}
 ${partHtml(C.parts[0], halves[0])}
-${scalesHtml()}
 ${C.themes.map(themeHtml).join('\n')}
 ${rsiHtml()}
 ${partHtml(C.parts[1], halves[1])}
 ${timelineHtml()}
 ${projectsHtml()}
 ${writingHtml()}
-${backgroundHtml()}
 </main>
 <footer class="foot">
   <div class="wrap">

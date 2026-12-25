@@ -74,6 +74,5 @@ export const scenes = {
   choice: (k) => grain('choice', { ar: 1.55, o: { k }, cls: 'g-choice' }),
   statusBefore: () => grain('read', { ar: 1.75, arm: 1.3, aria: '很多段对话，人一次只能读一段。' }),
   statusAfter: () => grain('read', { ar: 1.75, arm: 1.3, o: { pairs: true }, aria: '成对的对话，每一对只差一句话。一条竖线扫过去，整列一起核对。' }),
-  flow: (kind) => grain('flow', { ar: kind === 'agt' ? 5.4 : 5.8, arm: 2.5, o: { kind }, cls: 'g-flow', labels: kind === 'agt' ? [[50, 93, '假设变成下一轮的实验', 's on']] : [] }),
   orbit: ({ hills, rings }) => grain('orbit', { ar: 1, o: { hills, rings }, cls: 'g-orbit' }),
 };

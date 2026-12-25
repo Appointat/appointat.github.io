@@ -33,7 +33,7 @@ const S = {}; // 场景：S[名字] = (g, 选项) => ({ draw(t), still, hover?, 
 
 function makeG(el) {
   const cv = el.querySelector('canvas'), x = cv.getContext('2d');
-  const g = { el, cv, x, root: el.closest('figure, article, li, .scales-row, .hero') || el };
+  const g = { el, cv, x, root: el.closest('figure, article, li, .hero') || el };
   g.size = () => {
     const b = el.getBoundingClientRect();
     g.w = b.width; g.h = b.height;
@@ -97,7 +97,7 @@ function start() {
   const build = (f) => { f.g.size(); if (!f.g.w) { f.s = null; return; } f.s = S[f.name](f.g, f.o); f.dirty = true; };
   function tick(now) {
     raf = 0;
-    const dt = min(now - last, 50) / 1000, go = moving();
+    const dt = clamp(now - last, 0, 50) / 1000, go = moving(); // 浏览器给的帧时间可能比 kick 记下的早，时钟不能倒着走
     last = now;
     let more = false;
     for (const f of figs) {
